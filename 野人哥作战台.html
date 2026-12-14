@@ -1,0 +1,1843 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>野人哥 · 超短作战台</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+:root{
+  --bg:#070b12; --bg2:#0b111b; --card:#0f1724; --card2:#0c1320;
+  --line:rgba(148,163,184,.13); --line2:rgba(148,163,184,.26);
+  --text:#e8eef8; --muted:#93a3b8; --dim:#5f7086;
+  --red:#ff5263; --red2:#ff8590; --red-bg:rgba(255,82,99,.12); --red-line:rgba(255,82,99,.38);
+  --amber:#f6a723; --amber-bg:rgba(246,167,35,.12); --amber-line:rgba(246,167,35,.38);
+  --green:#1fc98d; --green-bg:rgba(31,201,141,.12); --green-line:rgba(31,201,141,.34);
+  --blue:#4c9aff; --blue-bg:rgba(76,154,255,.12); --blue-line:rgba(76,154,255,.34);
+  --cyan:#3dd6f5; --violet:#a78bfa;
+  --mono:"JetBrains Mono","Cascadia Code","SFMono-Regular",Consolas,"Liberation Mono",monospace;
+  --sans:"PingFang SC","Microsoft YaHei","Noto Sans SC","Hiragino Sans GB",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --radius:16px;
+}
+body{background:var(--bg); color:var(--text); font-family:var(--sans); font-size:14px; line-height:1.6; -webkit-font-smoothing:antialiased; overflow-x:hidden;}
+body::before{content:""; position:fixed; inset:0; z-index:-2; background:
+  radial-gradient(900px 500px at 12% -10%, rgba(255,82,99,.10), transparent 60%),
+  radial-gradient(800px 500px at 95% 0%, rgba(76,154,255,.10), transparent 60%),
+  radial-gradient(700px 500px at 50% 110%, rgba(167,139,250,.06), transparent 60%);}
+body::after{content:""; position:fixed; inset:0; z-index:-1; pointer-events:none;
+  background-image:linear-gradient(rgba(148,163,184,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(148,163,184,.035) 1px, transparent 1px);
+  background-size:48px 48px; -webkit-mask-image:linear-gradient(180deg, rgba(0,0,0,.9), transparent 70%); mask-image:linear-gradient(180deg, rgba(0,0,0,.9), transparent 70%);}
+body.modal-open{overflow:hidden}
+b,strong{font-weight:700}
+h1,h2,h3,h4{margin:0}
+p{margin:0}
+button,input,select,textarea{font-family:inherit}
+::selection{background:rgba(255,82,99,.35)}
+
+/* ---------- topbar ---------- */
+.topbar{position:sticky; top:0; z-index:60; background:rgba(7,11,18,.88); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); border-bottom:1px solid var(--line);}
+.topbar-inner{max-width:1280px; margin:0 auto; padding:14px 24px 0; display:flex; align-items:center; justify-content:space-between; gap:16px;}
+.brand{display:flex; align-items:center; gap:12px; min-width:0;}
+.logo{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:20px;color:#fff;background:linear-gradient(135deg,#ff5263,#8f1f2e); box-shadow:0 6px 20px rgba(255,82,99,.28); flex:none;}
+.brand-title{font-size:17px;font-weight:700;letter-spacing:.02em;white-space:nowrap}
+.brand-sub{font-size:11px;color:var(--dim);letter-spacing:.06em;white-space:nowrap}
+.top-meta{display:flex; align-items:center; gap:8px; flex-wrap:wrap; justify-content:flex-end;}
+.meta-chip{display:flex; align-items:center; gap:6px; padding:5px 10px; border:1px solid var(--line); border-radius:10px; background:rgba(255,255,255,.02); font-size:12px; white-space:nowrap;}
+.meta-chip span{color:var(--dim)}
+.meta-chip b{font-family:var(--mono); font-weight:600; color:var(--text);}
+.stage-chip{padding:5px 12px; border-radius:10px; font-size:12.5px; font-weight:700; border:1px solid var(--tone-line,var(--line2)); background:var(--tone-bg,rgba(255,255,255,.04)); color:var(--tone,var(--text)); white-space:nowrap;}
+.stage-chip.bingdian{--tone:var(--blue);--tone-bg:var(--blue-bg);--tone-line:var(--blue-line)}
+.stage-chip.qidong{--tone:var(--cyan);--tone-bg:rgba(61,214,245,.12);--tone-line:rgba(61,214,245,.35)}
+.stage-chip.zhusheng{--tone:var(--red2);--tone-bg:var(--red-bg);--tone-line:var(--red-line)}
+.stage-chip.gaochao{--tone:var(--amber);--tone-bg:var(--amber-bg);--tone-line:var(--amber-line)}
+.stage-chip.tuichao{--tone:var(--violet);--tone-bg:rgba(167,139,250,.12);--tone-line:rgba(167,139,250,.35)}
+.tabs{max-width:1280px; margin:12px auto 0; padding:0 24px; display:flex; gap:4px; overflow-x:auto; scrollbar-width:none;}
+.tabs::-webkit-scrollbar{display:none}
+.tab-btn{appearance:none;border:0;background:transparent;color:var(--muted);font-size:14px;font-weight:600;padding:11px 18px;border-radius:10px 10px 0 0;cursor:pointer;white-space:nowrap;position:relative;transition:.18s;}
+.tab-btn:hover{color:var(--text);background:rgba(255,255,255,.03);}
+.tab-btn.active{color:#fff;background:linear-gradient(180deg, rgba(255,82,99,.15), rgba(255,82,99,0));}
+.tab-btn.active::after{content:"";position:absolute;left:14px;right:14px;bottom:0;height:2px;background:var(--red);border-radius:2px;box-shadow:0 0 12px rgba(255,82,99,.8);}
+.tab-btn .n{font-family:var(--mono);font-size:11px;color:var(--dim);margin-right:6px;font-weight:500}
+
+/* ---------- layout ---------- */
+main{max-width:1280px;margin:0 auto;padding:20px 24px 56px;}
+.tab-panel{display:none;animation:fadeUp .28s ease;}
+.tab-panel.active{display:block;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.grid{display:grid; gap:16px;}
+.g-12{grid-template-columns:repeat(12,1fr);}
+.col-3{grid-column:span 3}.col-4{grid-column:span 4}.col-5{grid-column:span 5}.col-6{grid-column:span 6}.col-7{grid-column:span 7}.col-8{grid-column:span 8}.col-9{grid-column:span 9}.col-12{grid-column:span 12}
+.stack{display:flex; flex-direction:column; gap:16px;}
+.banner{display:flex; align-items:center; gap:10px; flex-wrap:wrap; padding:10px 14px; border:1px solid var(--amber-line); background:var(--amber-bg); border-radius:12px; font-size:12.5px; color:#f3d9a4; margin-bottom:16px;}
+.banner b{color:#ffd27a}
+.banner .spacer{flex:1}
+.banner.info{border-color:var(--blue-line); background:var(--blue-bg); color:#bcd8ff}
+.banner.info b{color:#9cc6ff}
+
+.card{position:relative; background:linear-gradient(180deg, rgba(255,255,255,.032), rgba(255,255,255,0) 46%), var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:20px; min-width:0;}
+.card-head{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:14px; flex-wrap:wrap;}
+.eyebrow{font-size:11px; letter-spacing:.14em; color:var(--dim); font-weight:700; text-transform:uppercase;}
+.card-title{font-size:13px; color:var(--muted); letter-spacing:.06em; font-weight:700; display:flex; align-items:center; gap:8px; margin-bottom:14px;}
+.card-title .hint{font-weight:400; color:var(--dim); font-size:11.5px; letter-spacing:0;}
+.card-title .right{margin-left:auto}
+.sub{font-size:12px; color:var(--dim); line-height:1.55}
+.mono{font-family:var(--mono); font-variant-numeric:tabular-nums;}
+.up{color:var(--red)} .down{color:var(--green)} .flat{color:var(--muted)}
+
+/* ---------- tags / badges ---------- */
+.tag{display:inline-flex; align-items:center; gap:4px; padding:2px 8px; border-radius:7px; font-size:11.5px; border:1px solid var(--line); background:rgba(255,255,255,.03); color:var(--muted); white-space:nowrap; line-height:1.6;}
+.tag.role{color:#c9d6ea; border-color:var(--line2);}
+.tag.tone-red{color:var(--red2); border-color:var(--red-line); background:var(--red-bg);}
+.tag.tone-amber{color:var(--amber); border-color:var(--amber-line); background:var(--amber-bg);}
+.tag.tone-green{color:var(--green); border-color:var(--green-line); background:var(--green-bg);}
+.tag.tone-blue{color:var(--blue); border-color:var(--blue-line); background:var(--blue-bg);}
+.pill{display:inline-flex; align-items:center; padding:3px 10px; border-radius:999px; font-size:12px; font-weight:700; border:1px solid var(--line2); white-space:nowrap;}
+.pill.ok{color:var(--green); border-color:var(--green-line); background:var(--green-bg);}
+.pill.warn{color:var(--amber); border-color:var(--amber-line); background:var(--amber-bg);}
+.pill.danger{color:var(--red2); border-color:var(--red-line); background:var(--red-bg);}
+.pill.muted{color:var(--muted); border-color:var(--line); background:rgba(255,255,255,.03);}
+.pill.blue{color:var(--blue); border-color:var(--blue-line); background:var(--blue-bg);}
+
+/* ---------- buttons / inputs ---------- */
+.btn{appearance:none;font-size:13px;font-weight:600;padding:9px 14px;border-radius:10px;border:1px solid var(--line2);background:rgba(255,255,255,.03);color:var(--text);cursor:pointer;transition:.16s;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;}
+.btn:hover{border-color:rgba(255,255,255,.38); background:rgba(255,255,255,.07);}
+.btn.primary{background:linear-gradient(135deg,#ff5263,#dd3a4c); border-color:transparent; color:#fff; box-shadow:0 6px 18px rgba(255,82,99,.24);}
+.btn.primary:hover{filter:brightness(1.08);}
+.btn.ghost{background:transparent;}
+.btn.sm{padding:5px 10px; font-size:12px; border-radius:8px;}
+.btn.danger{color:var(--red2); border-color:var(--red-line);}
+.btn.danger:hover{background:var(--red-bg);}
+.inp{width:100%; background:#0a111c; border:1px solid var(--line2); color:var(--text); border-radius:10px; padding:8px 10px; font-size:13px; outline:none; transition:.16s; min-width:0;}
+.inp:focus{border-color:var(--amber); box-shadow:0 0 0 3px rgba(246,167,35,.12);}
+.inp.sm{padding:5px 8px; font-size:12px; border-radius:8px; width:auto;}
+select.inp{appearance:none; background-image:linear-gradient(45deg, transparent 50%, var(--dim) 50%), linear-gradient(135deg, var(--dim) 50%, transparent 50%); background-position:calc(100% - 15px) 50%, calc(100% - 10px) 50%; background-size:5px 5px, 5px 5px; background-repeat:no-repeat; padding-right:26px;}
+textarea.inp{resize:vertical; line-height:1.65; min-height:70px;}
+.fld{display:flex; flex-direction:column; gap:5px; min-width:0;}
+.fld > span{font-size:11.5px; color:var(--dim); letter-spacing:.03em;}
+.fld > span em{font-style:normal; color:var(--amber)}
+
+/* ---------- dashboard ---------- */
+.stage-bar{display:grid; grid-template-columns:repeat(5,1fr); gap:6px; margin-bottom:14px;}
+.stage-seg{border:1px solid var(--line); background:rgba(255,255,255,.02); border-radius:11px; padding:9px 6px; text-align:center; transition:.2s;}
+.stage-seg b{display:block; font-size:13px; color:var(--muted); font-weight:700;}
+.stage-seg span{display:block; font-size:10.5px; color:var(--dim); font-family:var(--mono); margin-top:2px;}
+.stage-seg.seg-bingdian{--tone:var(--blue);--tone-bg:var(--blue-bg);--tone-line:var(--blue-line)}
+.stage-seg.seg-qidong{--tone:var(--cyan);--tone-bg:rgba(61,214,245,.13);--tone-line:rgba(61,214,245,.4)}
+.stage-seg.seg-zhusheng{--tone:var(--red2);--tone-bg:var(--red-bg);--tone-line:var(--red-line)}
+.stage-seg.seg-gaochao{--tone:var(--amber);--tone-bg:var(--amber-bg);--tone-line:var(--amber-line)}
+.stage-seg.seg-tuichao{--tone:var(--violet);--tone-bg:rgba(167,139,250,.13);--tone-line:rgba(167,139,250,.4)}
+.stage-seg.on{border-color:var(--tone-line); background:var(--tone-bg); box-shadow:0 0 0 1px var(--tone-line), 0 8px 24px -12px var(--tone); transform:translateY(-1px);}
+.stage-seg.on b{color:var(--tone);} .stage-seg.on span{color:var(--text); opacity:.85}
+.verdict-line{display:flex; gap:9px; align-items:flex-start; padding:11px 12px; border:1px solid var(--line); border-radius:11px; background:rgba(255,255,255,.025); font-size:13px; margin-bottom:14px;}
+.verdict-line .dot{width:7px;height:7px;border-radius:50%; background:var(--cyan); margin-top:7px; flex:none; box-shadow:0 0 10px var(--cyan);}
+.metrics{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:14px;}
+.metric{padding:9px 11px; border:1px solid var(--line); border-radius:10px; background:rgba(255,255,255,.018); min-width:0;}
+.metric label{display:block; font-size:11px; color:var(--dim);}
+.metric b{display:block; font-family:var(--mono); font-size:16px; font-weight:700; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.metric b small{font-size:11px; color:var(--dim); font-weight:500; margin-left:2px;}
+.cycle-form{display:grid; grid-template-columns:repeat(4,1fr); gap:10px; padding-top:14px; border-top:1px dashed var(--line);}
+.cycle-form .fld.span2{grid-column:span 2}
+.chk{display:flex; align-items:center; gap:8px; font-size:12.5px; color:var(--muted); cursor:pointer; user-select:none;}
+.chk input{appearance:none; width:16px; height:16px; border-radius:5px; border:1px solid var(--line2); background:#0a111c; cursor:pointer; flex:none; position:relative; margin:0; transition:.15s;}
+.chk input:checked{background:var(--red); border-color:var(--red);}
+.chk input:checked::after{content:""; position:absolute; left:5px; top:1px; width:4px; height:9px; border:solid #fff; border-width:0 2px 2px 0; transform:rotate(45deg);}
+.chk:hover input{border-color:var(--red2)}
+
+.ring-wrap{display:flex; align-items:center; gap:18px; margin:6px 0 16px;}
+.ring{width:128px; height:128px; border-radius:50%; display:grid; place-items:center; flex:none; position:relative;}
+.ring::before{content:""; position:absolute; inset:9px; border-radius:50%; background:#0c1320; border:1px solid var(--line);}
+.ring-in{position:relative; text-align:center;}
+.ring-in b{display:block; font-family:var(--mono); font-size:34px; line-height:1; font-weight:800; color:var(--red2);}
+.ring-in b small{font-size:15px; color:var(--muted); font-weight:600;}
+.ring-in span{display:block; font-size:11px; color:var(--dim); margin-top:5px; letter-spacing:.08em;}
+.ring-side .big{font-size:19px; font-weight:800; letter-spacing:.01em;}
+.ring-side p{font-size:12.5px; color:var(--muted); margin-top:4px;}
+.do-list{display:flex; flex-direction:column; gap:10px; margin-bottom:14px;}
+.do-list > div{display:flex; gap:10px; align-items:flex-start;}
+.do-list .k{flex:none; width:36px; text-align:center; font-size:11px; font-weight:700; padding:2px 0; border-radius:6px; margin-top:2px;}
+.do-list .k.ok{color:var(--green); background:var(--green-bg); border:1px solid var(--green-line);}
+.do-list .k.no{color:var(--red2); background:var(--red-bg); border:1px solid var(--red-line);}
+.do-list p{font-size:13px; color:#d5dfee;}
+.mantra{display:flex; flex-wrap:wrap; gap:4px; align-items:center; padding-top:12px; border-top:1px dashed var(--line); font-size:11.5px; color:var(--dim);}
+.mantra i{font-style:normal; padding:2px 6px; border-radius:6px;}
+.mantra i.on{color:var(--cyan); background:rgba(61,214,245,.12); font-weight:700;}
+.mantra em{font-style:normal; color:var(--dim); opacity:.5;}
+
+.funnel{display:flex; align-items:stretch; gap:4px; overflow-x:auto; padding-bottom:4px;}
+.funnel-step{flex:1; min-width:92px; border:1px solid var(--line); background:rgba(255,255,255,.02); border-radius:11px; padding:11px 8px; text-align:center;}
+.funnel-num{font-family:var(--mono); font-size:24px; font-weight:800; line-height:1.1; color:var(--text);}
+.funnel-num span{font-size:12px; color:var(--dim); font-weight:500;}
+.funnel-step.zero .funnel-num{color:var(--dim);}
+.funnel-name{font-size:11.5px; color:var(--muted); margin:3px 0 8px; white-space:nowrap;}
+.funnel-bar{height:4px; border-radius:4px; background:rgba(255,255,255,.07); overflow:hidden;}
+.funnel-bar i{display:block; height:100%; border-radius:4px; background:linear-gradient(90deg,var(--cyan),var(--blue));}
+.funnel-step.zero .funnel-bar i{background:var(--dim);}
+.funnel-arrow{display:grid; place-items:center; color:var(--dim); font-size:18px; flex:none;}
+.funnel-note{font-size:12.5px; color:var(--muted); margin-top:12px; line-height:1.65;}
+.funnel-note b{color:var(--red2);}
+
+.fish-list{display:flex; flex-direction:column; gap:9px; margin-bottom:12px;}
+.fish-count{display:flex; align-items:baseline; gap:6px; margin-bottom:12px;}
+.fish-count b{font-family:var(--mono); font-size:30px; font-weight:800; color:var(--green);}
+.fish-count.warn b{color:var(--red2);}
+.fish-count span{font-size:12px; color:var(--dim);}
+.fish-alert{font-size:12.5px; padding:9px 11px; border-radius:10px; border:1px solid var(--line); background:rgba(255,255,255,.02); color:var(--muted);}
+.fish-alert.warn{border-color:var(--red-line); background:var(--red-bg); color:#ffc4ca;}
+
+.gates{display:flex; flex-direction:column; gap:2px;}
+.gate{display:flex; gap:10px; align-items:flex-start; padding:10px 0; border-bottom:1px dashed var(--line);}
+.gate:last-child{border-bottom:0; padding-bottom:0;}
+.gate .gdot{width:8px;height:8px;border-radius:50%; margin-top:6px; flex:none;}
+.gate.ok .gdot{background:var(--green); box-shadow:0 0 8px rgba(31,201,141,.6);}
+.gate.warn .gdot{background:var(--amber); box-shadow:0 0 8px rgba(246,167,35,.6);}
+.gate.danger .gdot{background:var(--red); box-shadow:0 0 8px rgba(255,82,99,.7);}
+.gate .g-main{flex:1; min-width:0;}
+.gate .g-name{font-size:11.5px; color:var(--dim);}
+.gate .g-val{font-size:13px; font-weight:600; margin-top:1px;}
+.gate .g-note{font-size:11.5px; color:var(--dim); margin-top:2px; line-height:1.5;}
+
+/* ---------- tables ---------- */
+.tbl-wrap{overflow-x:auto; border:1px solid var(--line); border-radius:12px;}
+.tbl{width:100%; border-collapse:collapse; font-size:13px;}
+.tbl th{text-align:left; font-size:11.5px; font-weight:600; color:var(--dim); letter-spacing:.04em; padding:10px 12px; background:rgba(255,255,255,.025); border-bottom:1px solid var(--line); white-space:nowrap;}
+.tbl td{padding:11px 12px; border-bottom:1px solid var(--line); vertical-align:middle;}
+.tbl tr:last-child td{border-bottom:0;}
+.tbl tbody tr:hover{background:rgba(255,255,255,.02);}
+.tbl .num{font-family:var(--mono); font-variant-numeric:tabular-nums; white-space:nowrap;}
+.tbl .name-cell b{display:block; font-size:13.5px;}
+.tbl .name-cell span{font-size:11px; color:var(--dim); font-family:var(--mono);}
+.tbl .wrap-cell{min-width:150px; font-size:12px; color:var(--muted);}
+
+/* ---------- tab heads ---------- */
+.tab-head{display:flex; align-items:flex-end; justify-content:space-between; gap:16px; margin-bottom:16px; flex-wrap:wrap;}
+.tab-head h1{font-size:23px; letter-spacing:.01em; display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
+.tab-head h1 .date-chip{font-family:var(--mono); font-size:12px; font-weight:600; color:var(--muted); border:1px solid var(--line); border-radius:8px; padding:3px 9px; letter-spacing:0;}
+.tab-head p{font-size:12.5px; color:var(--dim); margin-top:6px; max-width:760px; line-height:1.6;}
+.tab-head .head-actions{display:flex; gap:8px; align-items:center; flex-wrap:wrap;}
+.date-edit{display:flex; gap:10px; align-items:center; flex-wrap:wrap;}
+.date-edit label{display:flex; align-items:center; gap:6px; font-size:12px; color:var(--dim);}
+
+.summary-strip{display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px;}
+.sum-item{display:flex; align-items:baseline; gap:7px; padding:8px 13px; border:1px solid var(--line); border-radius:11px; background:rgba(255,255,255,.02);}
+.sum-item b{font-family:var(--mono); font-size:18px; font-weight:800;}
+.sum-item span{font-size:12px; color:var(--dim);}
+.filter-row{display:flex; gap:6px; flex-wrap:wrap; margin-bottom:16px;}
+.chip{appearance:none; border:1px solid var(--line); background:rgba(255,255,255,.02); color:var(--muted); font-size:12.5px; padding:6px 12px; border-radius:999px; cursor:pointer; transition:.15s; font-weight:600;}
+.chip:hover{color:var(--text); border-color:var(--line2);}
+.chip.on{background:var(--red-bg); border-color:var(--red-line); color:#fff;}
+.chip .c{font-family:var(--mono); font-size:11px; color:var(--dim); margin-left:4px;}
+.chip.on .c{color:var(--red2);}
+
+/* ---------- stock cards ---------- */
+.stock-grid{display:grid; grid-template-columns:repeat(2,1fr); gap:16px;}
+.stock-card, .plan-card{overflow:hidden;}
+.stock-card::before, .plan-card::before{content:""; position:absolute; left:0; top:0; bottom:0; width:3px; background:var(--tone,var(--line2));}
+.tone-red{--tone:var(--red); --tone-bg:var(--red-bg); --tone-line:var(--red-line);}
+.tone-amber{--tone:var(--amber); --tone-bg:var(--amber-bg); --tone-line:var(--amber-line);}
+.tone-green{--tone:var(--green); --tone-bg:var(--green-bg); --tone-line:var(--green-line);}
+.tone-blue{--tone:var(--blue); --tone-bg:var(--blue-bg); --tone-line:var(--blue-line);}
+.wiz-stock{border:1px solid var(--line); border-radius:12px; padding:11px 12px; margin-bottom:9px; background:rgba(255,255,255,.018);}
+.wiz-stock-head{display:flex; align-items:center; gap:8px; margin-bottom:8px; flex-wrap:wrap;}
+.wiz-stock-head b{font-size:13.5px;}
+.wiz-stock .form-grid{gap:8px;}
+.wiz-stock .inp{padding:6px 8px; font-size:12.5px;}
+.wiz-note{font-size:12px; color:var(--muted); line-height:1.65; padding:9px 11px; border-radius:10px; border:1px solid var(--blue-line); background:var(--blue-bg); margin-bottom:12px;}
+.stock-top{display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:10px;}
+.stock-id{display:flex; gap:10px; align-items:flex-start; min-width:0;}
+.ord{font-size:20px; color:var(--tone); line-height:1.2; flex:none;}
+.stock-name{font-size:17px; font-weight:800; letter-spacing:.01em; line-height:1.3;}
+.stock-name .code{font-family:var(--mono); font-size:11.5px; color:var(--dim); font-weight:500; margin-left:5px;}
+.stock-tags{display:flex; gap:6px; flex-wrap:wrap; margin-top:5px;}
+.snapshot{font-size:12.5px; color:var(--muted); line-height:1.65; padding:9px 11px; background:rgba(255,255,255,.022); border:1px solid var(--line); border-radius:10px; margin-bottom:12px;}
+.metric-row{display:grid; grid-template-columns:repeat(6,1fr); gap:6px; margin-bottom:14px;}
+.metric-row > div{padding:8px 9px; border:1px solid var(--line); border-radius:9px; background:rgba(255,255,255,.018); min-width:0;}
+.metric-row label{display:block; font-size:10.5px; color:var(--dim);}
+.metric-row b{display:block; font-family:var(--mono); font-size:14px; font-weight:700; margin-top:1px; white-space:nowrap;}
+.metric-row .hint{display:block; font-size:10px; color:var(--dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.metric-row .hint.up{color:var(--red);} .metric-row .hint.down{color:var(--green);}
+.steps-mini{display:flex; flex-direction:column; gap:1px; margin-bottom:12px;}
+.step-row{display:flex; gap:9px; align-items:flex-start; padding:6px 4px; border-radius:8px; font-size:12.5px;}
+.step-row:hover{background:rgba(255,255,255,.022);}
+.step-row .s-ico{width:18px; height:18px; border-radius:50%; display:grid; place-items:center; font-size:11px; font-weight:800; flex:none; margin-top:1px;}
+.step-row.pass .s-ico{background:var(--green-bg); color:var(--green); border:1px solid var(--green-line);}
+.step-row.fail .s-ico{background:var(--red-bg); color:var(--red2); border:1px solid var(--red-line);}
+.step-row .s-label{width:52px; flex:none; color:var(--muted); font-weight:600; white-space:nowrap;}
+.step-row.fail .s-label{color:var(--dim);}
+.step-row .s-note{flex:1; min-width:0; color:#cdd8e8; line-height:1.55;}
+.step-row.fail .s-note{color:var(--muted);}
+.conclusion{display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; padding:10px 12px; border-radius:10px; background:var(--tone-bg); border:1px solid var(--tone-line); margin-bottom:10px;}
+.conclusion .c-main{display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:12px; color:var(--muted);}
+.conclusion .c-main b{font-size:14px; color:#fff;}
+.conclusion .c-sub{font-size:12px; color:var(--muted);}
+.conclusion .c-sub b{color:var(--tone);}
+.reverse-box{font-size:12px; color:var(--muted); line-height:1.65; padding:9px 11px; border-left:2px solid var(--line2); background:rgba(255,255,255,.018); border-radius:0 9px 9px 0; margin-bottom:12px;}
+.reverse-box span{display:block; font-size:10.5px; color:var(--dim); letter-spacing:.1em; margin-bottom:3px; font-weight:700;}
+.card-actions{display:flex; gap:6px; justify-content:flex-end;}
+.empty-state{padding:46px 20px; text-align:center; border:1px dashed var(--line2); border-radius:16px; color:var(--muted);}
+.empty-state b{display:block; font-size:16px; color:var(--text); margin-bottom:6px;}
+
+/* ---------- plan ---------- */
+.hardlines{display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:16px;}
+.hardline{padding:12px 14px; border:1px solid var(--red-line); background:linear-gradient(180deg, rgba(255,82,99,.10), rgba(255,82,99,.03)); border-radius:12px;}
+.hardline .hl-no{font-family:var(--mono); font-size:11px; color:var(--red2); font-weight:700; letter-spacing:.1em;}
+.hardline p{font-size:12.5px; color:#f0d5d8; line-height:1.6; margin-top:3px;}
+.plan-card{margin-bottom:16px;}
+.plan-head{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:14px; padding-bottom:12px; border-bottom:1px dashed var(--line);}
+.plan-order{font-size:22px; color:var(--tone); line-height:1; flex:none;}
+.plan-id{display:flex; align-items:baseline; gap:7px; flex-wrap:wrap;}
+.plan-id b{font-size:17px; font-weight:800;}
+.plan-id .code{font-family:var(--mono); font-size:11.5px; color:var(--dim);}
+.prio-badge{margin-left:auto; padding:4px 13px; border-radius:999px; font-size:12.5px; font-weight:800; color:#fff; background:var(--tone); box-shadow:0 4px 14px -4px var(--tone); letter-spacing:.04em;}
+.plan-done{display:flex; align-items:center; gap:6px; font-size:12px; color:var(--muted); cursor:pointer;}
+.plan-body{display:grid; grid-template-columns:1.15fr 1.05fr 0.95fr; gap:18px;}
+.plan-col{min-width:0;}
+.mini-label{font-size:10.5px; color:var(--dim); letter-spacing:.1em; font-weight:700; margin-bottom:6px; display:flex; align-items:center; gap:6px; flex-wrap:wrap;}
+.mini-label span{letter-spacing:0; font-weight:400; color:var(--dim); opacity:.85;}
+.snap-sm{font-size:12.5px; color:var(--muted); line-height:1.65; margin-bottom:12px;}
+.action-text{font-size:14px; color:#fff; font-weight:600; line-height:1.7; padding:10px 12px; border-radius:10px; background:var(--tone-bg); border:1px solid var(--tone-line);}
+.anchor-box{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px;}
+.anchor-box > div{padding:9px 11px; border:1px solid var(--line); border-radius:10px; background:rgba(255,255,255,.02); min-width:0;}
+.anchor-box label{display:block; font-size:10.5px; color:var(--dim);}
+.anchor-box b{display:block; font-family:var(--mono); font-size:21px; font-weight:800; line-height:1.25; color:var(--tone);}
+.anchor-box span{display:block; font-size:10.5px; color:var(--dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.tiers{display:flex; flex-direction:column; gap:6px;}
+.tier{display:flex; gap:8px; align-items:flex-start; padding:7px 9px; border-radius:9px; background:rgba(255,255,255,.022); border:1px solid var(--line);}
+.tier .t-k{flex:none; width:24px; height:24px; border-radius:7px; display:grid; place-items:center; font-size:12px; font-weight:800; margin-top:1px;}
+.tier.k0 .t-k{color:var(--green); background:var(--green-bg); border:1px solid var(--green-line);}
+.tier.k1 .t-k{color:var(--amber); background:var(--amber-bg); border:1px solid var(--amber-line);}
+.tier.k2 .t-k{color:var(--red2); background:var(--red-bg); border:1px solid var(--red-line);}
+.tier p{font-size:12px; color:#d3deed; line-height:1.6;}
+.reverse-text{font-size:12.5px; color:var(--muted); line-height:1.68; margin-bottom:12px;}
+.kill-line{font-size:12px; color:#ffc4ca; line-height:1.6; padding:8px 10px; border-radius:9px; background:var(--red-bg); border:1px solid var(--red-line);}
+.legend{font-size:11.5px; color:var(--dim); margin:-6px 0 14px; line-height:1.6;}
+
+.timeline{display:flex; flex-direction:column;}
+.tl-item{display:flex; gap:12px; padding:0 0 16px; position:relative;}
+.tl-item:last-child{padding-bottom:0;}
+.tl-item::before{content:""; position:absolute; left:56px; top:22px; bottom:0; width:1px; background:var(--line);}
+.tl-item:last-child::before{display:none;}
+.tl-time{width:56px; flex:none; font-family:var(--mono); font-size:11.5px; color:var(--cyan); font-weight:700; padding-top:2px; line-height:1.4;}
+.tl-body{padding-left:14px; flex:1; min-width:0;}
+.tl-body b{display:block; font-size:13.5px; margin-bottom:2px;}
+.tl-body p{font-size:12.5px; color:var(--muted); line-height:1.6;}
+.tl-body .tl-act{display:inline-block; margin-top:5px; font-size:12px; color:#ffd9a0; background:var(--amber-bg); border:1px solid var(--amber-line); padding:2px 8px; border-radius:7px;}
+
+.calc-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:14px;}
+.calc-out{display:grid; grid-template-columns:repeat(3,1fr); gap:8px;}
+.calc-item{padding:10px 11px; border:1px solid var(--line); border-radius:10px; background:rgba(255,255,255,.02);}
+.calc-item label{display:block; font-size:11px; color:var(--dim);}
+.calc-item b{display:block; font-family:var(--mono); font-size:20px; font-weight:800; margin:2px 0;}
+.calc-item span{font-size:10.5px; color:var(--dim);}
+.calc-verdict{grid-column:span 3; display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 13px; border-radius:10px; border:1px solid var(--line); background:rgba(255,255,255,.02);}
+.calc-verdict span{font-size:11.5px; color:var(--dim);}
+.calc-verdict b{font-size:15px;}
+.calc-verdict.ok{border-color:var(--green-line); background:var(--green-bg);} .calc-verdict.ok b{color:var(--green);}
+.calc-verdict.warn{border-color:var(--amber-line); background:var(--amber-bg);} .calc-verdict.warn b{color:var(--amber);}
+.calc-verdict.danger{border-color:var(--red-line); background:var(--red-bg);} .calc-verdict.danger b{color:var(--red2);}
+.calc-verdict.muted b{color:var(--muted);}
+
+/* ---------- review ---------- */
+.sop{display:flex; flex-direction:column; gap:10px;}
+.sop-step{border:1px solid var(--line); border-radius:12px; padding:12px 14px; background:rgba(255,255,255,.018);}
+.sop-step.done{border-color:var(--green-line); background:linear-gradient(180deg, rgba(31,201,141,.05), rgba(255,255,255,.012));}
+.sop-head{display:flex; align-items:flex-start; gap:10px; margin-bottom:8px;}
+.sop-no{width:24px; height:24px; border-radius:8px; display:grid; place-items:center; font-family:var(--mono); font-size:12px; font-weight:800; background:rgba(255,255,255,.05); color:var(--muted); flex:none; margin-top:1px;}
+.sop-step.done .sop-no{background:var(--green-bg); color:var(--green); border:1px solid var(--green-line);}
+.sop-t{flex:1; min-width:0;}
+.sop-t b{display:block; font-size:14px;}
+.sop-t span{display:block; font-size:11.5px; color:var(--dim); line-height:1.5;}
+.sop-auto{font-size:12.5px; line-height:1.65; color:#cfe6ff; background:var(--blue-bg); border:1px solid var(--blue-line); border-radius:9px; padding:8px 10px; margin-bottom:8px;}
+.sop-step .inp{font-size:12.5px; min-height:62px; background:rgba(6,10,17,.6);}
+.stat-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:14px;}
+.stat{padding:14px; border:1px solid var(--line); border-radius:12px; background:rgba(255,255,255,.02);}
+.stat label{display:block; font-size:11.5px; color:var(--dim); letter-spacing:.04em;}
+.stat b{display:block; font-family:var(--mono); font-size:25px; font-weight:800; margin:4px 0 3px; line-height:1.15;}
+.stat span{display:block; font-size:11px; color:var(--dim); line-height:1.5;}
+.stat.ok b{color:var(--green);} .stat.warn b{color:var(--amber);} .stat.danger b{color:var(--red2);} .stat.blue b{color:var(--blue);}
+.verdict-box{padding:12px 14px; border-radius:12px; border:1px solid var(--line); background:rgba(255,255,255,.02);}
+.verdict-box.ok{border-color:var(--green-line); background:var(--green-bg);}
+.verdict-box.bad{border-color:var(--red-line); background:var(--red-bg);}
+.verdict-box h4{font-size:14.5px; margin-bottom:4px;}
+.verdict-box.ok h4{color:var(--green);} .verdict-box.bad h4{color:var(--red2);}
+.verdict-box p{font-size:12px; color:var(--muted); line-height:1.6;}
+.verdict-box ul{margin:8px 0 0; padding-left:18px; font-size:12.5px; color:#f3d5d8; line-height:1.75;}
+.review-tbl td{vertical-align:top;}
+.review-tbl .inp{font-size:12px; padding:6px 8px; min-height:52px;}
+.review-tbl .inp.one{min-height:0; padding:6px 8px;}
+.trade-form{display:grid; grid-template-columns:repeat(6,1fr); gap:8px; margin-top:12px; padding:12px; border:1px dashed var(--line2); border-radius:12px; background:rgba(255,255,255,.015);}
+.trade-form .inp{font-size:12.5px; padding:7px 9px;}
+.trade-form .span2{grid-column:span 2;}
+.trade-form .submit-cell{display:flex; align-items:stretch;}
+.trade-form .submit-cell .btn{width:100%; justify-content:center;}
+.err-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:12px;}
+.err-card{padding:10px 11px; border:1px solid var(--line); border-radius:10px; background:rgba(255,255,255,.02);}
+.err-card b{display:block; font-size:12.5px; margin-bottom:2px;}
+.err-card span{font-size:11px; color:var(--dim); line-height:1.55; display:block;}
+.flag-item{display:flex; gap:10px; align-items:flex-start; padding:9px 11px; border:1px solid var(--red-line); background:var(--red-bg); border-radius:10px; margin-bottom:7px; font-size:12.5px; line-height:1.6;}
+.flag-item .f-date{font-family:var(--mono); font-size:11px; color:var(--red2); flex:none; padding-top:2px;}
+.flag-item b{color:#fff;}
+.no-flag{font-size:12.5px; color:var(--green); padding:10px 12px; border:1px solid var(--green-line); background:var(--green-bg); border-radius:10px;}
+
+/* ---------- quickref ---------- */
+.rule3{display:grid; grid-template-columns:repeat(3,1fr); gap:10px;}
+.rule3 > div{padding:14px; border:1px solid var(--line); border-radius:12px; background:rgba(255,255,255,.02);}
+.rule3 b{font-family:var(--mono); font-size:11px; color:var(--red2); letter-spacing:.12em;}
+.rule3 h4{font-size:14.5px; margin:4px 0 5px;}
+.rule3 p{font-size:12.5px; color:var(--muted); line-height:1.65;}
+.bp-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:10px;}
+.bp-card{padding:13px; border:1px solid var(--line); border-radius:12px; background:rgba(255,255,255,.02);}
+.bp-card .bp-tag{font-family:var(--mono); font-size:10.5px; color:var(--cyan); letter-spacing:.1em; font-weight:700;}
+.bp-card h4{font-size:14px; margin:4px 0 6px;}
+.bp-card p{font-size:12px; color:var(--muted); line-height:1.65; margin-bottom:5px;}
+.bp-card p b{color:#d7e2f1; font-weight:600;}
+.bp-card.best{border-color:var(--red-line); background:linear-gradient(180deg, rgba(255,82,99,.08), rgba(255,255,255,.015));}
+.rule-list{display:flex; flex-direction:column; gap:9px;}
+.rule-item{display:flex; gap:10px; align-items:flex-start; font-size:12.5px; line-height:1.65; color:#d3deed;}
+.rule-item .rk{flex:none; font-family:var(--mono); font-size:10.5px; color:var(--amber); border:1px solid var(--amber-line); background:var(--amber-bg); border-radius:6px; padding:1px 6px; margin-top:2px; white-space:nowrap;}
+.rule-item .rk.red{color:var(--red2); border-color:var(--red-line); background:var(--red-bg);}
+.rule-item .rk.green{color:var(--green); border-color:var(--green-line); background:var(--green-bg);}
+
+/* ---------- footer ---------- */
+.foot{margin-top:26px; padding-top:16px; border-top:1px solid var(--line); font-size:11.5px; color:var(--dim); line-height:1.75;}
+.foot .foot-row{display:flex; justify-content:space-between; gap:12px; align-items:center; flex-wrap:wrap; margin-top:8px;}
+
+/* ---------- modal ---------- */
+.modal-backdrop{position:fixed; inset:0; z-index:100; background:rgba(3,6,12,.74); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); display:flex; align-items:flex-start; justify-content:center; padding:36px 16px; overflow-y:auto;}
+.modal{width:min(900px,100%); background:var(--card); border:1px solid var(--line2); border-radius:18px; padding:22px; box-shadow:0 30px 80px rgba(0,0,0,.55); animation:fadeUp .2s ease;}
+.modal-head{display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:6px;}
+.modal-head h3{font-size:18px;}
+.modal-sub{font-size:12px; color:var(--dim); margin-bottom:8px;}
+.form-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:11px;}
+.form-grid .span2{grid-column:span 2} .form-grid .span4{grid-column:span 4}
+.form-sec{font-size:11px; color:var(--amber); letter-spacing:.12em; margin:16px 0 9px; padding-top:12px; border-top:1px dashed var(--line); font-weight:700;}
+.modal-foot{display:flex; justify-content:flex-end; gap:8px; margin-top:18px; padding-top:14px; border-top:1px solid var(--line);}
+
+/* ---------- responsive ---------- */
+@media (max-width:1080px){
+  .col-3,.col-4,.col-5,.col-6,.col-7,.col-8,.col-9{grid-column:span 12}
+  .stock-grid{grid-template-columns:1fr}
+  .plan-body{grid-template-columns:1fr 1fr}
+  .hardlines{grid-template-columns:repeat(2,1fr)}
+  .bp-grid{grid-template-columns:repeat(2,1fr)}
+  .trade-form{grid-template-columns:repeat(3,1fr)}
+  .trade-form .span2{grid-column:span 3}
+}
+@media (max-width:720px){
+  .topbar-inner{padding:12px 14px 0; flex-wrap:wrap}
+  .brand-sub{display:none}
+  .tabs{padding:0 14px}
+  main{padding:16px 14px 44px}
+  .card{padding:15px}
+  .stage-bar{grid-template-columns:repeat(5,1fr); gap:4px}
+  .stage-seg{padding:7px 2px} .stage-seg b{font-size:11.5px} .stage-seg span{font-size:9px}
+  .metrics{grid-template-columns:repeat(2,1fr)}
+  .cycle-form{grid-template-columns:repeat(2,1fr)}
+  .metric-row{grid-template-columns:repeat(3,1fr)}
+  .plan-body{grid-template-columns:1fr}
+  .hardlines{grid-template-columns:1fr}
+  .stat-grid{grid-template-columns:repeat(2,1fr)}
+  .rule3{grid-template-columns:1fr}
+  .bp-grid{grid-template-columns:1fr}
+  .err-grid{grid-template-columns:repeat(2,1fr)}
+  .form-grid{grid-template-columns:repeat(2,1fr)}
+  .form-grid .span4{grid-column:span 2}
+  .form-grid .span2{grid-column:span 2}
+  .trade-form{grid-template-columns:repeat(2,1fr)}
+  .trade-form .span2{grid-column:span 2}
+  .calc-grid{grid-template-columns:1fr}
+  .calc-out{grid-template-columns:1fr}
+  .calc-verdict{grid-column:span 1}
+  .prio-badge{margin-left:0}
+  .tab-head h1{font-size:20px}
+  .ring{width:110px;height:110px}
+  .ring-in b{font-size:28px}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="logo">野</div>
+      <div>
+        <div class="brand-title">野人哥 · 超短作战台</div>
+        <div class="brand-sub">定周期 → 定主线 → 定角色 → 对买点 → 定仓位 → 写防守</div>
+      </div>
+    </div>
+    <div class="top-meta">
+      <div class="meta-chip"><span>复盘</span><b id="hdrReview">—</b></div>
+      <div class="meta-chip"><span>计划</span><b id="hdrPlan">—</b></div>
+      <button class="btn sm ghost" data-action="openRollover" title="用今天收盘的数据复盘，自动生成下一交易日的选股与计划">盘后更新</button>
+      <div class="stage-chip qidong" id="hdrStage">—</div>
+    </div>
+  </div>
+  <nav class="tabs" id="tabs">
+    <button class="tab-btn active" data-tab="dash"><span class="n">01</span>今日总览</button>
+    <button class="tab-btn" data-tab="pick"><span class="n">02</span>每日选股</button>
+    <button class="tab-btn" data-tab="plan"><span class="n">03</span>操作计划</button>
+    <button class="tab-btn" data-tab="review"><span class="n">04</span>复盘中心</button>
+    <button class="tab-btn" data-tab="ref"><span class="n">05</span>体系速查</button>
+  </nav>
+</header>
+
+<main>
+  <section class="tab-panel active" id="tab-dash"></section>
+  <section class="tab-panel" id="tab-pick"></section>
+  <section class="tab-panel" id="tab-plan"></section>
+  <section class="tab-panel" id="tab-review"></section>
+  <section class="tab-panel" id="tab-ref"></section>
+
+  <footer class="foot">
+    <div>数据口径：本页初始数据为示例——复盘 2026-12-14（周一）收盘、计划 2026-12-15（周二）。12-14 数据来自公开收盘复盘（东方财富财富号、证券之星、新浪财经、金融界、百度百家号等，2026-12-14 盘后），并结合你提供的《野人哥四票周一操作速查表》《野人哥超短线纪律表》整理推演；所有字段均可修改并自动保存在本机浏览器（localStorage）。每天收盘后点右上角「盘后更新」即可滚动到下一交易日。</div>
+    <div>体系来源：野人哥交易笔记（粉丝整理，44 页 / 2.5 万字）结构化整理。所有阈值（-5%~-7%、3:1、20%~40% 等）为作者经验值，全书 0 次回测、0 个样本数据，请用自己的交易日志校准。本页不荐股、无实时行情，不构成投资建议；超短线是高风险投机，适用前提为 A 股 T+1 + 涨跌停、全程盯盘、资金量不大，亏损责任在使用者本人。</div>
+    <div class="foot-row">
+      <span>颜色约定：价格涨跌 红涨绿跌 ｜ 处理优先级 红=先走 · 黄=减半 · 绿=持有</span>
+      <button class="btn sm ghost" data-action="resetDemo">重置为示例数据</button>
+    </div>
+  </footer>
+</main>
+
+<div id="modalRoot"></div>
+
+<script>
+/* =====================================================================
+   野人哥 · 超短作战台 —— 单文件应用（无外部依赖）
+   结构：常量 → 示例状态 → 工具 → 领域逻辑 → 渲染 → 事件 → 启动
+   ===================================================================== */
+
+/* ---------------- 1. 常量 ---------------- */
+const STAGES = {
+  bingdian: {name:'冰点', cap:5,  posLabel:'0 或 ≤5%',   do:'空仓等信号，盯首个新题材首板', dont:'抄底、接飞刀、买「跌得最多」的', mantra:'冰点试错'},
+  qidong:   {name:'启动', cap:10, posLabel:'5%~10%',     do:'最早封板的先锋 / 潜在龙', dont:'抢冷门、抢无板块效应的孤立票', mantra:'启动确认加'},
+  zhusheng: {name:'主升', cap:40, posLabel:'20%~40%',    do:'真龙首分歧低吸 / 弱转强', dont:'追高潮、买中位补涨', mantra:'主升做分歧'},
+  gaochao:  {name:'高潮', cap:30, posLabel:'减至 20%~30%', do:'只留最强，只减不加', dont:'新建仓、接缩量加速的中位票', mantra:'高潮减'},
+  tuichao:  {name:'退潮', cap:0,  posLabel:'0',          do:'无条件清仓，全部取关', dont:'一切低吸、打板、抄底', mantra:'退潮空仓'}
+};
+const STAGE_ORDER = ['bingdian','qidong','zhusheng','gaochao','tuichao'];
+
+const ROLES = {
+  dragon:  {label:'空间龙', pass:true,  canDo:'主做'},
+  army:    {label:'中军',   pass:true,  canDo:'可做（波段口径）'},
+  catchup: {label:'补涨龙', pass:false, canDo:'极小仓或放弃'},
+  cross:   {label:'穿越龙', pass:true,  canDo:'机会型'},
+  none:    {label:'跟风杂毛', pass:false, canDo:'不做'}
+};
+const ROLE_ORDER = ['dragon','army','catchup','cross','none'];
+
+const BUYPOINTS = {
+  bp1:  {label:'主升首分歧低吸', lo:20, hi:30, anchor:'分歧日最低价'},
+  bp2:  {label:'弱转强确认',     lo:20, hi:30, anchor:'当日最低 -0.5%'},
+  bp3:  {label:'波段有效买点',   lo:5,  hi:10, anchor:'20 日线'},
+  bp4:  {label:'B 点',           lo:5,  hi:10, anchor:'当日最低 -0.5%'},
+  none: {label:'无买点',         lo:0,  hi:0,  anchor:'—'}
+};
+const BP_ORDER = ['bp1','bp2','bp3','bp4','none'];
+
+const PRIORITY = {
+  1: {label:'先走', tone:'red',   short:'先走',          tip:'处理优先级最高：先卖最弱'},
+  2: {label:'减半', tone:'amber', short:'减半',          tip:'警戒：先减半，留一半看量能'},
+  3: {label:'持有', tone:'green', short:'持有 · 不加权',  tip:'持有但不加权，只做分歧不做加速'},
+  4: {label:'持有', tone:'green', short:'持有 · 移动止损', tip:'相对最强：最后处理，鱼尾不恋战'},
+  5: {label:'观察', tone:'blue',  short:'观察 · 不参与',  tip:'只作风向标 / 候选跟踪，不新开仓'}
+};
+
+const ARMY = {up:'放量向上', stall:'滞涨', broken:'破位', none:'无'};
+const LADDER = {full:'完整', partial:'部分完整', none:'断裂'};
+const SENTIMENT = {cold:'无人谈股', spread:'开始扩散', hot:'全网狂吹', curse:'骂声一片'};
+const ORD = ['①','②','③','④','⑤','⑥','⑦','⑧'];
+const STEP_NAMES = ['定周期','定主线','定角色','对买点','定仓位','写防守'];
+
+const FISH_TAILS = [
+  '早盘 ≥3 只一字涨停 / 龙头缩量加速',
+  '中位补涨全面启动（突然首板全是低位冷门补涨）',
+  '龙头爆量断板 / 被核',
+  '舆论过热（刷屏「星辰大海」「目标价 XX」）',
+  '板块开始挖「此前从没涨过」的冷门后排'
+];
+
+const KILL_TEXT = '西安饮食被核 / 断板 ／ 一鸣食品 A 字杀 ／ 面率 >30% → 立即清，跳过所有分档。';
+
+const HARD_LINES = [
+  {no:'HL-01', text:'单笔亏损 -5%~-7% → 无条件砍仓，严禁补仓摊成本（作者点名的第一大亏损根源）。'},
+  {no:'HL-02', text:'破锚即走，不等反抽——下方各票「锚位」是当日最低价 / 启动前收盘，破位无条件走。'},
+  {no:'HL-03', text:'一旦盈利 → 止损上移到成本价上方，永不让一笔盈利单变成亏损单。'},
+  {no:'HL-04', text:'凌驾条件：' + KILL_TEXT}
+];
+
+const VERDICT_OPTS = ['超预期','符合预期','不及预期','警戒分歧'];
+
+/* ---------------- 2. 示例状态 ---------------- */
+const DEFAULT_STATE = {
+  meta: { isDemo: true, updatedAt: '2026-12-14' },
+  cycle: {
+    maxBoard: 6,
+    limitUp: 50,
+    limitDown: 14,
+    burst: 42,
+    nuke: 2,
+    newThemeFirst: 10,
+    ladder: 'partial',
+    army: 'stall',
+    sentiment: 'spread',
+    maxBoardBroken: false,
+    fish: [true, false, true, false, false]
+  },
+  review: {
+    date: '2026-12-14',
+    planDate: '2026-12-15',
+    drawdown: -3.2,
+    steps: [
+      {
+        title:'涨跌停复盘', sub:'涨停逐一归类题材 · 数连板高度与家数 · 标出最早封板先锋 · 统计跌停与核按钮',
+        done:true,
+        text:'市场：涨停 50 家、跌停 14 家、炸板 42 只（炸板率 45%）、连板 15 只、晋级率 33%、3 板以上仅 5 只；两市成交 1.49 万亿（缩量 2247 亿）；最高 6 板西安饮食（一字开、午后三次炸板三次回封，换手 31.55%、成交 16.23 亿），次高 4 板华新精科（缩量加速）。\n主线：电力 / 电网 十余股涨停——望变电气 3 板，大连热电、华电辽能、杭州热电 2 板，首板华光环能、金开新能、豫能控股、中恒电气等；大消费高位分歧——一鸣食品 5 天 4 板（放量 194%、2 次开板回封），峨眉山A 盘中 4 板 15.86 炸板回落收 +4.30%，后排长白山、张家界、曲江文旅跌超 5%；算力 / DeepSeek 浙大网新 3 板一字 + 2 板群；机器人华新精科 4 板。\n负反馈：捷荣技术 2 连跌停，格尔软件、银宝山新跌停，四川长虹、华胜天成、欧菲光跌超 6%。'
+      },
+      {
+        title:'周期定性', sub:'对照五阶段硬指标 → 一句话结论 + 明日对应动作（自动判定，右侧同步）',
+        done:true,
+        text:'明日动作：高位分歧 + 退潮预警 → 只减不加——惠发 / 百洋 / 峨眉山断板或掉队，按计划走；一鸣放量分歧回封，先减半；新开仓 0，仅观察电力能否走出首次爆量分歧、西安饮食能否扛旗。'
+      },
+      {
+        title:'持仓校验', sub:'锚守住了吗？走势符合盘前预期吗？把走弱的伪强势股列入次日竞价优先处理名单',
+        done:true,
+        text:'惠发食品：收 8.94（-2.19%），主力净流出 728 万、游资净流出 1722 万 → 按计划应已走，未走完的 12-15 反抽不过均价线清。\n百洋股份：高 8.34 回落收 7.53（-3.09%），换手 32.26% 放量长上影、断板 → 按计划清仓。\n峨眉山A：盘中 4 板 15.86 炸板回落收 15.04（+4.30%），换手 31.88%、成交 25.81 亿天量，主力净流出 1.34 亿 → 按「开板不回封 → 走」处理。\n一鸣食品：3 连板（5 天 4 板），9:39 涨停、2 次开板回封，放量 194%，主力 + 游资净流出约 5000 万、散户净流入 5000 万 → 警戒级，先减半。'
+      },
+      {
+        title:'异动扫描', sub:'翻自选池：核心主线中军 / 人气老龙，底部是否有温和右侧堆量、逆势抗跌 → 选出明日盯盘目标',
+        done:true,
+        text:'电力 / 电网：唯一完整梯队（望变电气 3 板 + 大连热电 / 华电辽能 / 杭州热电 2 板 + 首板 10+）→ 12-15 观察能否走出首次爆量分歧。\n消费：西安饮食 6 板三次炸板回封，只作风向标；被核则全线防守。\n算力 / DeepSeek：浙大网新 3 板一字 + 2 板群，属于科技线轮动，不参与。\n自选池外不新增——陌生票一律归为模式外。'
+      },
+      {
+        title:'交易日志', sub:'每笔记四问：模式内？符合预期？盈亏根因（系统还是运气）？有没有违章？→ 红灯标注',
+        done:true,
+        text:'12-14 按计划执行：惠发 / 百洋 / 峨眉山走（掉队 / 断板），一鸣减半，新开仓 0。\n下方交易日志仍是截至 12-11 的 5 笔示例；请补记 12-14 的实际成交，系统自动重算四个数。'
+      }
+    ]
+  },
+  stocks: [
+    {
+      id:'huifa', priority:1, name:'惠发食品', code:'603536', theme:'食品 · 预制菜',
+      roleKey:'none', roleLabel:'跟风杂毛 · 已掉队',
+      snapshot:'12-14 收 8.94，-2.19%；换手 8.48%，成交 1.85 亿；主力净流出 728 万、游资净流出 1722 万，散户净流入 2450 万',
+      price:8.94, change:-2.19, board:'掉队', turnover:'8.48%',
+      anchor:8.51, anchorNote:'12-11 最低', target:null,
+      buyPoint:'none', buyNote:'掉队跟风 + 缩量阴跌：对不上任何一型买点',
+      mainlinePass:false, mainlineNote:'食品方向已掉队：一鸣 5 天 4 板、西安 6 板，惠发连续走弱',
+      action:'方向不变＝清。12-14 未走完的：12-15 开盘反抽不过均价线即走，不等反抽、不补仓。',
+      tiers:[
+        '高开 >2%（有量）→ 借量出清，9:20 后挂单。',
+        '平开 / 小高开 → 开盘半小时内出，反抽不过均价线即走。',
+        '低开 / 无承接 → 竞价直接卖，9:20–9:25 挂低价确保成交。'
+      ],
+      reverse:'若大消费竞价全面转强、惠发放量高开 >2% 且 9:20 后买盘持续堆积，可等反抽昨收 8.94 附近再走；方向仍是清仓，不因反弹改持有。',
+      reviewActual:'收 8.94，-2.19%；换手 8.48%，成交 1.85 亿；主力净流出 728 万、游资净流出 1722 万，散户净流入 2450 万。',
+      reviewVerdict:'不及预期',
+      reviewAction:'按计划开盘走；若仍在手，12-15 反抽不过均价线清掉，不补仓。',
+      done:false
+    },
+    {
+      id:'baiyang', priority:2, name:'百洋股份', code:'002696', theme:'食品 · 饲料 / 鱼粉',
+      roleKey:'catchup', roleLabel:'补涨 · 断板（放量长上影）',
+      snapshot:'12-14 收 7.53，-3.09%；开 7.97、高 8.34（+7.3%）、低 7.39；换手 32.26%，成交 8.42 亿；冲高回落、放量滞涨',
+      price:7.53, change:-3.09, board:'断板', turnover:'32.26%',
+      anchor:7.39, anchorNote:'12-14 最低', target:null,
+      buyPoint:'none', buyNote:'断板 + 换手 32.26% 巨量长上影：补涨结束，无买点',
+      mainlinePass:false, mainlineNote:'鱼粉涨价对饲料是成本压力，题材逻辑拧着；12-14 已断板',
+      action:'断板 + 放量长上影 → 清仓，不等反抽。若 12-14 未走完：12-15 竞价或开盘直接走，破 7.39 无条件清。',
+      tiers:[
+        '高开 >2% 缩量反包 → 借反抽清仓，不留恋。',
+        '平开 / 小高开震荡 → 开盘半小时内清掉。',
+        '低开 / 破 7.39 → 竞价直接卖，挂低价确保成交。'
+      ],
+      reverse:'若竞价高开 ≥2%、缩量反包且 9:20 后买盘不撤，可等冲高 7.8~8.0 附近再走；方向仍是清仓，不补仓。',
+      reviewActual:'收 7.53，-3.09%；开 7.97、高 8.34、低 7.39；换手 32.26%，成交 8.42 亿；冲高回落、放量滞涨。',
+      reviewVerdict:'不及预期',
+      reviewAction:'断板 + 放量长上影 → 按计划清仓，不等反抽。',
+      done:false
+    },
+    {
+      id:'emei', priority:3, name:'峨眉山A', code:'000888', theme:'旅游 · 景区',
+      roleKey:'dragon', roleLabel:'空间龙 · 4板炸板（旅游）',
+      snapshot:'12-14 收 15.04，+4.30%；盘中封涨停 15.86（4 连板）后炸板回落；换手 31.88%，成交 25.81 亿（上市新高）；主力净流出 1.34 亿',
+      price:15.04, change:4.30, board:'4板炸板', turnover:'31.88%',
+      anchor:14.50, anchorNote:'12-14 最低', target:null,
+      buyPoint:'none', buyNote:'盘中 4 板炸板断板 + 换手 31.88% 天量：鱼尾断板，无买点',
+      mainlinePass:false, mainlineNote:'旅游后排掉队（长白山、张家界、曲江文旅跌超 5%），仅剩个股人气',
+      action:'炸板断板 + 天量换手 → 按计划走，不等回封。若未走完：12-15 反抽不过 15.04 / 分时均价线清仓，破 14.50 无条件走。',
+      tiers:[
+        '高开 >2% 快速回封 → 可留观察仓，看能否重回 4 板；不加仓。',
+        '平开 / 小高开震荡 → 反抽不过 15.04 / 均价线即走。',
+        '低开 / 破 14.50 → 无条件清，不恋战。'
+      ],
+      reverse:'若 12-15 放量回封 4 板且旅游方向出现 ≥2 只助攻（桂林旅游、祥源文旅转强），可上移止损继续持有；否则按断板处置。',
+      reviewActual:'收 15.04，+4.30%；盘中 10:06 封涨停 15.86 后炸板回落；换手 31.88%，成交 25.81 亿；主力净流出约 1.34 亿。',
+      reviewVerdict:'不及预期',
+      reviewAction:'炸板断板 + 天量 → 按计划走；未走完的 12-15 反抽不过 15.04 清，破 14.50 无条件走。',
+      done:false
+    },
+    {
+      id:'yiming', priority:4, name:'一鸣食品', code:'605179', theme:'食品 · 乳品烘焙',
+      roleKey:'dragon', roleLabel:'高度板 · 5天4板（3连板）',
+      snapshot:'12-14 收 26.08，+10.00%，3 连板（5 天 4 板）；9:39 涨停、2 次开板回封；放量 194%，封单 1142 万；主力净流出 2340 万、游资净流出 2659 万，散户净流入 5000 万',
+      price:26.08, change:10.00, board:'3板(5天4板)', turnover:'—',
+      anchor:22.30, anchorNote:'12-11 最低（待按 12-14 分时校准）', target:null,
+      buyPoint:'none', buyNote:'3 连板 + 放量 194% 两次开板回封：中位补涨分歧，不是首分歧低吸（空间龙是西安饮食 6 板）',
+      mainlinePass:true, mainlineNote:'食品方向高度板，但主力 + 游资合计净流出约 5000 万，散户接盘',
+      action:'警戒级 → 先减半，留一半看 12-15 能否弱转强。开板爆量不涨 / 破 24.25 → 清；不追加。',
+      tiers:[
+        '高开 2%~5% 带量上攻 / 快速回封 → 留仓观察，不加仓。',
+        '平开震荡换手 → 执行减半。',
+        '低开低走 / 开板爆量不涨 / 破 24.25 → 清仓不等反抽。'
+      ],
+      reverse:'若 12-15 高开 2%~5% 带量、9:20–9:25 主力吃单且快速回封，可按弱转强留仓；一旦冲高回落跌破分时均价，仍按减半 / 清仓执行。',
+      reviewActual:'收 26.08，+10.00%，3 连板（5 天 4 板）；9:39 涨停、2 次开板回封；放量 194%，封单 1142.56 万；主力净流出 2340 万、游资净流出 2659 万、散户净流入 5000 万。',
+      reviewVerdict:'警戒分歧',
+      reviewAction:'放量分歧回封、主力游资流出 → 警戒级：先减半，留一半看 12-15 能否弱转强。',
+      done:false
+    },
+    {
+      id:'xian', priority:5, name:'西安饮食', code:'000721', theme:'消费 · 餐饮旅游 / 预制菜',
+      roleKey:'dragon', roleLabel:'总龙头 · 6板（风向标）',
+      snapshot:'12-14 收 10.05，+10.00%，6 连板（9 天 7 板）；一字开、午后三次炸板三次回封；换手 31.55%，成交 16.23 亿，封单 5607 万；机构净买 2360 万、深股通净买 7016 万',
+      price:10.05, change:10.00, board:'6板', turnover:'31.55%',
+      anchor:0, anchorNote:'风向标：不设交易锚', target:null,
+      buyPoint:'none', buyNote:'6 板爆量分歧回封：形态像首分歧，但市场跌停 14 家、后排掉队 → 退潮预警期买点无效，只当风向标',
+      mainlinePass:true, mainlineNote:'大消费总龙头（9 天 7 板），但后排掉队：峨眉山炸板、长白山等跌超 5%',
+      action:'只当情绪风向标，不参与。12-15 看它能否继续封板：被核 / 断板 → 持仓全清；强势回封 → 消费线才有修复机会。',
+      tiers:[
+        '继续封板 / 快速回封 → 消费线情绪修复，持仓按各自锚位管理，不追高。',
+        '高开震荡换手 → 高位分歧延续，只减不加。',
+        '被核 / 断板 / 大幅低开 → 全清，不幻想二波。'
+      ],
+      reverse:'若 12-15 放量换手后再次回封且消费出现 ≥2 只助攻（一鸣回封、东方海洋连板），说明分歧转一致；但 6 板高位仍不参与，只把持仓减仓线放宽到锚位。',
+      reviewActual:'收 10.05，+10.00%，6 连板（9 天 7 板）；一字开、午后三次炸板三次回封；换手 31.55%，成交 16.23 亿；机构净买 2360 万、深股通净买 7016 万。',
+      reviewVerdict:'警戒分歧',
+      reviewAction:'总龙头爆量分歧回封 → 12-15 只作风向标：被核则全清，不参与。',
+      done:false
+    },
+    {
+      id:'wangbian', priority:5, name:'望变电气', code:'603191', theme:'电力 · 电网设备 / 变压器',
+      roleKey:'dragon', roleLabel:'电力空间龙 · 3板（电网设备）',
+      snapshot:'12-14 收 13.53，+10.00%，3 连板；9:49 涨停、1 次开板回封；换手 12.68%，成交 5.39 亿，封单 3831 万；主力净流入 4622 万、游资净流出 3128 万；盘中最低 11.79',
+      price:13.53, change:10.00, board:'3板', turnover:'12.68%',
+      anchor:11.79, anchorNote:'12-14 最低', target:null,
+      buyPoint:'none', buyNote:'3 板换手回封、非首次爆量分歧后的低吸位：电力空间龙，12-15 只观察，等首次爆量分歧',
+      mainlinePass:true, mainlineNote:'电力 / 电网是 12-14 唯一完整梯队（3板 + 2板 + 首板 10+），政策 + 算力用电催化',
+      action:'电力方向空间龙，只观察不追。12-15 若首次爆量分歧未断板 → 才是模式内观察点；加速 / 一字不追。',
+      tiers:[
+        '缩量加速 / 一字 → 不追，只观察。',
+        '高开震荡换手 → 看电力 2 板梯队（大连热电、华电辽能、杭州热电）是否跟涨。',
+        '爆量断板 / 破 11.79 → 电力方向分歧，放弃跟踪。'
+      ],
+      reverse:'若 12-15 首次爆量分歧未断板、电力梯队仍完整（≥2 只 2 板以上助攻），可列入次日首分歧低吸观察；市场跌停仍 ≥10 家则不参与。',
+      reviewActual:'收 13.53，+10.00%，3 连板；9:49 涨停、1 次开板回封；换手 12.68%，成交 5.39 亿，封单 3830.94 万；主力净流入 4622 万、游资净流出 3128 万。',
+      reviewVerdict:'超预期',
+      reviewAction:'电力空间龙 3 板 → 列入 12-15 观察：只等首次爆量分歧，不追加速。',
+      done:false
+    },
+    {
+      id:'dalian', priority:5, name:'大连热电', code:'600719', theme:'电力 · 热电联产',
+      roleKey:'catchup', roleLabel:'电力先锋 · 2板（一字缩量）',
+      snapshot:'12-14 收 6.78，+10.06%，2 连板；换手 1.26%，成交 3457 万，封单 3099 万（一字）；主力净流入 242 万',
+      price:6.78, change:10.06, board:'2板', turnover:'1.26%',
+      anchor:6.78, anchorNote:'12-14 一字价（低点=收盘）', target:null,
+      buyPoint:'none', buyNote:'2 板一字缩量：买不到也不追，等开板换手后的首次分歧',
+      mainlinePass:true, mainlineNote:'电力 / 热电方向，2 板梯队（大连热电、华电辽能、杭州热电）',
+      action:'一字先锋，只观察不参与。一字买不到，开板放量再看承接；不追高。',
+      tiers:[
+        '继续一字 → 观察，不参与（买不到）。',
+        '开板放量换手回封 → 看电力梯队是否跟涨，仍不追。',
+        '开板回落 / 破 6.78 → 电力分歧，放弃跟踪。'
+      ],
+      reverse:'若 12-15 开板换手后回封、电力 2 板梯队 ≥2 只晋级，可把电力方向上调为可跟踪主线；仍需等首次爆量分歧才谈买点。',
+      reviewActual:'收 6.78，+10.06%，2 连板；换手 1.26%，成交 3457 万；一字缩量，封单 3098.9 万。',
+      reviewVerdict:'超预期',
+      reviewAction:'电力 2 板一字先锋 → 列入 12-15 观察，一字不追。',
+      done:false
+    }
+  ],
+  trades: [
+    {id:'t1', date:'2026-12-04', name:'峨眉山A', buyType:'主升首分歧低吸', inMode:true,  entry:12.30, exit:13.90, expect:'符合预期', reason:'系统内 · 首分歧低吸，按锚持有', flag:''},
+    {id:'t2', date:'2026-12-05', name:'一鸣食品', buyType:'弱转强确认',     inMode:true,  entry:20.80, exit:23.40, expect:'超预期',   reason:'系统内 · 弱转强确认', flag:''},
+    {id:'t3', date:'2026-12-09', name:'百洋股份', buyType:'主升首分歧低吸', inMode:true,  entry:8.20,  exit:7.77,  expect:'不及预期', reason:'破锚止损 · 执行到位', flag:''},
+    {id:'t4', date:'2026-12-10', name:'惠发食品', buyType:'跟风补涨（模式外）', inMode:false, entry:9.60, exit:9.14, expect:'不及预期', reason:'听消息随手单 · 靠运气', flag:'买错 · 模式外随手单'},
+    {id:'t5', date:'2026-12-11', name:'峨眉山A', buyType:'主升首分歧低吸', inMode:true,  entry:13.50, exit:14.42, expect:'符合预期', reason:'系统内 · 按锚持有', flag:''}
+  ]
+};
+
+/* ---------------- 3. 工具 ---------------- */
+const LS_KEY = 'wildman_desk_v2';
+function clone(o){ return JSON.parse(JSON.stringify(o)); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+function num(v){ const n = parseFloat(v); return isFinite(n) ? n : 0; }
+function round2(n){ return Math.round(n*100)/100; }
+function fmt(n){ return (isFinite(n) ? Math.round(n*100)/100 : 0).toFixed(2); }
+function pnl(t){ return (t.exit / t.entry - 1) * 100; }
+function shortDate(d){
+  if(!d) return '—';
+  const dt = new Date(d + 'T00:00:00');
+  if(isNaN(dt.getTime())) return d;
+  const wd = ['周日','周一','周二','周三','周四','周五','周六'][dt.getDay()];
+  return d.slice(5).replace('-','/') + ' ' + wd;
+}
+function ymd(d){
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+function todayStr(){ return ymd(new Date()); }
+function nextTradingDay(dateStr){
+  const d = new Date((dateStr || todayStr()) + 'T00:00:00');
+  if(isNaN(d.getTime())) return dateStr;
+  let guard = 0;
+  do { d.setDate(d.getDate() + 1); guard++; } while((d.getDay() === 0 || d.getDay() === 6) && guard < 15);
+  return ymd(d);
+}
+function isStale(){ return !!(state.review.planDate && todayStr() > state.review.planDate); }
+function loadState(){
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if(raw){
+      const s = JSON.parse(raw);
+      if(s && s.cycle && s.stocks && s.review && s.trades) return s;
+    }
+  } catch(e){}
+  return clone(DEFAULT_STATE);
+}
+let state = loadState();
+function saveState(){ try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch(e){} }
+const ui = { tab:'dash', filter:'all', modal:null, rollover:null };
+
+/* ---------------- 4. 领域逻辑 ---------------- */
+function fishCount(){ return (state.cycle.fish || []).filter(Boolean).length; }
+
+function judgeCycle(c, fish){
+  if(c.maxBoardBroken) return {key:'tuichao', variant:'高度标的被核 / 断板', reason:'最高板被核或断板 → 退潮节点：无条件清仓，不幻想二波'};
+  if(c.nuke >= 3) return {key:'tuichao', variant:'核按钮成片', reason:`核按钮 ${c.nuke} 家（≥3）→ 退潮：空仓等下一冰点`};
+  if(c.maxBoard <= 3 && c.limitDown >= 10) return {key:'bingdian', variant:'高度压制 + 跌停成片', reason:`最高 ${c.maxBoard} 板（≤3）且跌停 ${c.limitDown} 家（≥10）→ 冰点：0 或 ≤5%，空仓等信号`};
+  if(c.maxBoard >= 4 && c.limitDown >= 10){
+    return {key:'gaochao', variant:'高位分歧 · 退潮预警', reason:`高度 ${c.maxBoard} 板仍在，但跌停 ${c.limitDown} 家（≥10）${c.burst ? `、炸板 ${c.burst} 只` : ''}${fish >= 2 ? `、鱼尾信号 ${fish}/5` : ''} → 高位分歧加剧，按退潮预警处理：只减不加，仓位上限压到 10%，不接力高位与补涨`};
+  }
+  if(c.limitDown >= 10) return {key:'bingdian', variant:'跌停成片，按最保守处理', reason:`跌停 ${c.limitDown} 家（≥10）→ 按冰点保守处理，先活下来`};
+  if(c.maxBoard >= 4 && c.sentiment === 'hot' && fish >= 2) return {key:'gaochao', variant:'批量涨停 + 舆论狂热', reason:`高度 ${c.maxBoard} 板仍在，但舆论狂热 + 鱼尾信号 ${fish}/5 → 高潮：只留最强，只减不加`};
+  if(c.maxBoard >= 4 && c.ladder === 'full' && c.army === 'up' && c.limitDown < 5){
+    return {key:'zhusheng', variant:'', reason:`空间龙 ${c.maxBoard} 板 + 梯队完整 + 中军放量向上 + 跌停 ${c.limitDown} 家（<5）→ 主升：20%~40%，做真龙首分歧 / 弱转强`};
+  }
+  if(c.maxBoard >= 4){
+    const fails = [];
+    if(c.limitDown >= 5) fails.push(`跌停 ${c.limitDown} 家（需 <5）`);
+    if(c.ladder !== 'full') fails.push(`梯队${LADDER[c.ladder] || '未完整'}（需完整）`);
+    if(c.army !== 'up') fails.push(`中军${ARMY[c.army] || '未表态'}（需放量向上）`);
+    return {key:'qidong', variant:'主升验证期', reason:`高度 ${c.maxBoard} 板已现，但${fails.join('、')} → 未达主升确认，按发酵验证期给仓位（上限 10%）`};
+  }
+  if(c.newThemeFirst >= 2 || c.maxBoard >= 3){
+    return {key:'qidong', variant:'发酵初期', reason:`新题材首板 ${c.newThemeFirst} 只、跌停 ${c.limitDown} 家 → 启动 / 发酵：5%~10% 轻仓试错，只做最早封板的先锋`};
+  }
+  return {key:'bingdian', variant:'无高度无新题材', reason:'无高度、无新题材首板 → 按冰点保守处理'};
+}
+
+function stageInfo(st){
+  const base = STAGES[st.key];
+  const info = Object.assign({}, base, {title: st.variant ? base.name + ' · ' + st.variant : base.name});
+  if(st.key === 'qidong' && st.variant === '主升验证期'){
+    info.do = '只做确认后的首次分歧；高度未确认前只给试错仓';
+    info.dont = '不追缩量加速、不给主升仓位、不买中位补涨';
+  }
+  if(st.key === 'gaochao'){
+    if(st.variant && st.variant.indexOf('退潮预警') >= 0){
+      info.cap = 10;
+      info.posLabel = '≤10%（只减不加）';
+      info.do = '只减不加：先处理断板 / 掉队的弱票，强势票上移止损';
+      info.dont = '不接力高位、不追补涨、不新开重仓；风向标被核则全清';
+    } else {
+      info.do = '只留最强龙头，分批减至 20%~30%';
+    }
+  }
+  return info;
+}
+function currentStage(){ return judgeCycle(state.cycle, fishCount()); }
+
+/* 止损参考：锚位 与 现价×0.93（-7% 硬线）取更近（更高）的那个 */
+function stopRef(s){
+  const hard = round2(s.price * 0.93);
+  if(!s.anchor) return {price: hard, src:'-7% 硬线', which:'hard'};
+  if(s.anchor >= hard) return {price: s.anchor, src: (s.anchorNote || '锚位') + ' 更近', which:'anchor'};
+  return {price: hard, src:'-7% 硬线更近（锚 ' + fmt(s.anchor) + '）', which:'hard'};
+}
+function distToAnchor(s){
+  if(!s.anchor || !s.price) return null;
+  return (s.anchor / s.price - 1) * 100;
+}
+function positionFor(stock, info){
+  const bp = BUYPOINTS[stock.buyPoint] || BUYPOINTS.none;
+  const cap = info.cap;
+  if(bp.hi === 0 || cap === 0) return {lo:0, hi:0, text:'0'};
+  const hi = Math.min(bp.hi, cap);
+  const lo = Math.min(bp.lo, hi);
+  return {lo, hi, text: lo === hi ? lo + '%' : lo + '%~' + hi + '%'};
+}
+function buildSteps(stock, st){
+  const info = stageInfo(st);
+  const cap = info.cap;
+  const bp = BUYPOINTS[stock.buyPoint] || BUYPOINTS.none;
+  const pos = positionFor(stock, info);
+  const stop = stopRef(stock);
+  const rl = ROLES[stock.roleKey] || ROLES.none;
+  const rows = [];
+  rows.push({label:'定周期', pass: cap > 0, note: info.title + ' · 仓位上限 ' + cap + '%'});
+  rows.push({label:'定主线', pass: !!stock.mainlinePass, note: stock.mainlineNote || '—'});
+  rows.push({label:'定角色', pass: rl.pass, note: (stock.roleLabel || rl.label) + ' → ' + rl.canDo});
+  const bpPass = stock.buyPoint !== 'none' && !!BUYPOINTS[stock.buyPoint];
+  rows.push({label:'对买点', pass: bpPass, note: stock.buyNote || bp.label});
+  const posPass = bpPass && cap > 0;
+  rows.push({label:'定仓位', pass: posPass, note: posPass ? '建议 ' + pos.text : '无买点 → 0 仓，不新开仓'});
+  const stopOk = bpPass && stock.anchor > 0 && stock.anchor < stock.price;
+  rows.push({label:'写防守', pass: stopOk,
+    note: stopOk
+      ? '入场 ' + fmt(stock.price) + ' · 锚 ' + fmt(stock.anchor) + ' · 止损 ' + fmt(stop.price)
+      : (stock.anchor
+          ? '无新开仓 → 防守锚仅用于持仓管理：' + fmt(stock.anchor) + (stock.anchorNote ? '（' + stock.anchorNote + '）' : '')
+          : '仅观察 / 风向标，不设交易锚 → 不新开仓')
+  });
+  const allPass = rows.every(r => r.pass);
+  const failRows = rows.map((r,i) => r.pass ? -1 : i).filter(i => i >= 0);
+  return {rows, allPass, failRows, pos, stop, cap};
+}
+
+function tradeStats(){
+  const ts = state.trades.slice().sort((a,b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
+  const inMode = ts.filter(t => t.inMode);
+  const wins = inMode.filter(t => pnl(t) > 0);
+  const losses = inMode.filter(t => pnl(t) <= 0);
+  const winRate = inMode.length ? wins.length / inMode.length * 100 : 0;
+  const avgWin = wins.length ? wins.reduce((a,t) => a + pnl(t), 0) / wins.length : 0;
+  const avgLoss = losses.length ? Math.abs(losses.reduce((a,t) => a + pnl(t), 0) / losses.length) : 0;
+  const rr = avgLoss > 0 ? avgWin / avgLoss : (avgWin > 0 ? 99 : 0);
+  let streak = 0, maxStreak = 0;
+  ts.forEach(t => { if(pnl(t) <= 0){ streak++; if(streak > maxStreak) maxStreak = streak; } else streak = 0; });
+  const allLoss = ts.filter(t => pnl(t) < 0).reduce((a,t) => a + Math.abs(pnl(t)), 0);
+  const outLoss = ts.filter(t => !t.inMode && pnl(t) < 0).reduce((a,t) => a + Math.abs(pnl(t)), 0);
+  const outPct = allLoss > 0 ? outLoss / allLoss * 100 : 0;
+  return {count:ts.length, inCount:inMode.length, outCount:ts.filter(t => !t.inMode).length, wins:wins.length, losses:losses.length, winRate, avgWin, avgLoss, rr, maxStreak, curStreak:streak, outPct, outLoss, allLoss};
+}
+
+function reviewVerdict(s){
+  const issues = [];
+  if(s.outPct > 10) issues.push('模式外亏损占比 ' + s.outPct.toFixed(1) + '%（目标 → 0）：模式外交易贡献了 ' + s.outPct.toFixed(0) + '% 的亏损 → 先消灭模式外交易');
+  if(s.rr > 0 && s.rr < 2) issues.push('盈亏比 ' + s.rr.toFixed(2) + ' : 1 ＜ 2:1 最低线 → 不做，或降低单笔仓位');
+  else if(s.rr >= 2 && s.rr < 3) issues.push('盈亏比 ' + s.rr.toFixed(2) + ' : 1 仅过 2:1 最低线，未达 3:1 → 提高入场要求（更近的锚 / 更远的压力）');
+  if(s.inCount >= 3 && s.winRate < 30) issues.push('模式内胜率 ' + s.winRate.toFixed(0) + '% ＜ 30% → 冻结该子模式，微调参数');
+  if(s.curStreak >= 2) issues.push('当前连亏 ' + s.curStreak + ' 笔 → 立即降至试错仓或空仓 3~5 天');
+  else if(s.maxStreak >= 2) issues.push('历史最大连亏 ' + s.maxStreak + ' 笔 → 已触发过降仓线，核对当时是否执行');
+  const ok = s.outPct <= 10 && s.rr >= 2 && s.winRate >= 30 && s.curStreak < 2;
+  return {ok, issues};
+}
+
+/* ---------------- 5. 渲染 ---------------- */
+const $ = id => document.getElementById(id);
+
+function renderHeader(){
+  $('hdrReview').textContent = shortDate(state.review.date);
+  $('hdrPlan').textContent = shortDate(state.review.planDate);
+  const st = currentStage();
+  const el = $('hdrStage');
+  el.textContent = stageInfo(st).title;
+  el.className = 'stage-chip ' + st.key;
+}
+
+function numField(label, bind, val, min, max, step){
+  return '<label class="fld"><span>' + label + '</span><input class="inp" type="number" data-bind="' + bind + '" data-num="1" value="' + val + '" min="' + (min==null?'0':min) + '" max="' + (max==null?'999':max) + '" step="' + (step||1) + '"></label>';
+}
+function selField(label, bind, val, opts){
+  return '<label class="fld"><span>' + label + '</span><select class="inp" data-bind="' + bind + '">' + opts.map(o => '<option value="' + o[0] + '" ' + (o[0] === val ? 'selected' : '') + '>' + o[1] + '</option>').join('') + '</select></label>';
+}
+
+/* ---- 今日总览 ---- */
+function renderDash(){
+  const st = currentStage();
+  const info = stageInfo(st);
+  const cap = info.cap;
+  const c = state.cycle;
+  const stocks = state.stocks;
+  const steps = stocks.map(s => buildSteps(s, st));
+  const total = stocks.length;
+  const passCounts = [0,1,2,3,4,5].map(i => steps.filter(x => x.rows[i].pass).length);
+  const buyable = steps.filter(x => x.allPass).length;
+  const fish = fishCount();
+  const stats = tradeStats();
+  const drawdown = Number(state.review.drawdown) || 0;
+
+  const gates = [
+    {name:'周期闸门', val: info.title + ' · 上限 ' + cap + '%', st: cap === 0 ? 'danger' : cap <= 10 ? 'warn' : 'ok', note: cap === 0 ? '退潮 / 冰点：不开新仓' : (st.variant && st.variant.indexOf('退潮预警') >= 0) ? '高位分歧 + 退潮预警：只减不加，不新开重仓' : cap <= 10 ? '只给试错仓，不给主升仓位' : '仓位按确定性递进，不一次打满'},
+    {name:'连亏闸门', val:'当前连亏 ' + stats.curStreak + ' 笔 · 历史最大 ' + stats.maxStreak + ' 笔', st: stats.curStreak >= 2 ? 'danger' : stats.maxStreak >= 2 ? 'warn' : 'ok', note: stats.curStreak >= 2 ? '触发：降至试错仓或空仓 3~5 天' : '连亏 2~3 笔 → 主动降仓重置'},
+    {name:'回撤闸门', val:'阶段回撤 ' + drawdown.toFixed(1) + '%', st: drawdown <= -15 ? 'danger' : drawdown <= -10 ? 'warn' : 'ok', note:'回撤 -10%~-15% → 停止开新仓（可在复盘页修改）'},
+    {name:'鱼尾闸门', val:'鱼尾信号 ' + fish + '/5', st: fish >= 2 ? 'danger' : 'ok', note: fish >= 2 ? '≥2 个特征：不接力，持仓分批减' : '≥2 个特征触发：宁可错过，不降低审美'},
+    {name:'模式外闸门', val:'模式外亏损占比 ' + stats.outPct.toFixed(1) + '%', st: stats.outPct > 20 ? 'danger' : stats.outPct > 10 ? 'warn' : 'ok', note:'目标趋近 0：这才是真正的成绩单'}
+  ];
+
+  const cycleForm = ''
+    + numField('最高连板（板）', 'cycle.maxBoard', c.maxBoard, 0, 20, 1)
+    + numField('涨停家数', 'cycle.limitUp', c.limitUp, 0, 500, 1)
+    + numField('跌停家数', 'cycle.limitDown', c.limitDown, 0, 500, 1)
+    + numField('炸板家数', 'cycle.burst', c.burst || 0, 0, 500, 1)
+    + numField('核按钮家数', 'cycle.nuke', c.nuke, 0, 200, 1)
+    + numField('新题材首板', 'cycle.newThemeFirst', c.newThemeFirst, 0, 200, 1)
+    + selField('梯队完整度', 'cycle.ladder', c.ladder, [['full','完整（龙头+中位+低位+中军）'],['partial','部分完整'],['none','断裂']])
+    + selField('中军表态', 'cycle.army', c.army, [['up','放量向上'],['stall','滞涨'],['broken','破位'],['none','无中军']])
+    + selField('舆论温度', 'cycle.sentiment', c.sentiment, [['cold','无人谈股'],['spread','开始扩散'],['hot','全网狂吹'],['curse','骂声一片']])
+    + '<label class="fld span2" style="justify-content:flex-end"><span class="chk"><input type="checkbox" data-bind="cycle.maxBoardBroken" ' + (c.maxBoardBroken ? 'checked' : '') + '> 最高板被核 / 断板（退潮节点）</span></label>';
+
+  const stageBar = STAGE_ORDER.map(k => {
+    const s = STAGES[k];
+    let lbl = (k === 'gaochao' ? '减至20~30%' : s.posLabel.replace(/\s/g,''));
+    if(k === st.key && st.variant && st.variant.indexOf('退潮预警') >= 0) lbl = '只减不加';
+    return '<div class="stage-seg seg-' + k + (k === st.key ? ' on' : '') + '"><b>' + s.name + '</b><span>' + lbl + '</span></div>';
+  }).join('');
+
+  const funnelLabels = ['① 定周期','② 定主线','③ 定角色','④ 对买点','⑤ 定仓位','⑥ 写防守'];
+  const funnel = funnelLabels.map((lb,i) => {
+    const cnt = passCounts[i];
+    const pct = total ? Math.round(cnt / total * 100) : 0;
+    return '<div class="funnel-step' + (cnt === 0 ? ' zero' : '') + '"><div class="funnel-num">' + cnt + '<span>/' + total + '</span></div><div class="funnel-name">' + lb + '</div><div class="funnel-bar"><i style="width:' + pct + '%"></i></div></div>';
+  }).join('<div class="funnel-arrow">›</div>');
+
+  const funnelNote = '从 ' + total + ' 只候选出发：主线 ' + passCounts[1] + ' → 角色 ' + passCounts[2] + ' → 买点 ' + passCounts[3] + ' → <b>可新开仓 ' + buyable + ' 只</b>。'
+    + (buyable === 0
+      ? ' 卡在 ④ 对买点：全部对不上任何一型 → 今日新开仓 0 只，' + total + ' 只全部转入持仓管理 / 观察。不新开仓是正常输出，不是失败。'
+      : ' ' + buyable + ' 只六步全过，按仓位建议与防守锚执行。');
+
+  const rows = stocks.map((s,i) => {
+    const b = steps[i];
+    const p = PRIORITY[s.priority] || PRIORITY[4];
+    return '<tr>'
+      + '<td class="num" style="color:var(--tone);font-size:16px">' + (ORD[i] || '·') + '</td>'
+      + '<td class="name-cell"><b>' + esc(s.name) + '</b><span>' + esc(s.code) + '</span></td>'
+      + '<td><span class="tag role">' + esc(s.roleLabel || ROLES[s.roleKey].label) + '</span></td>'
+      + '<td>' + (b.allPass ? '<span class="pill ok">可做 ' + b.pos.text + '</span>' : '<span class="pill muted">不做</span>') + '</td>'
+      + '<td><span class="tag tone-' + p.tone + '">' + p.short + '</span></td>'
+      + '<td class="num">' + (s.anchor ? fmt(s.anchor) : '—') + '</td>'
+      + '<td><button class="btn sm ghost" data-action="goTab" data-tab="pick">六步 ›</button></td>'
+      + '</tr>';
+  }).join('');
+
+  const fishHtml = FISH_TAILS.map((t,i) =>
+    '<label class="chk"><input type="checkbox" data-bind="cycle.fish.' + i + '" ' + (c.fish && c.fish[i] ? 'checked' : '') + '> ' + t + '</label>'
+  ).join('');
+
+  const mantra = STAGE_ORDER.map(k => '<i class="' + (k === st.key ? 'on' : '') + '">' + STAGES[k].mantra + '</i>').join('<em>→</em>');
+
+  const stale = isStale();
+  const bannerHtml = stale
+    ? '<div class="banner" style="border-color:var(--red-line);background:var(--red-bg);color:#ffc4ca"><b>计划日已过</b><span>今天是 ' + shortDate(todayStr()) + '，页面还停在复盘 ' + shortDate(state.review.date) + ' → 计划 ' + shortDate(state.review.planDate) + '。用今天收盘数据做一次盘后更新，自动生成下一交易日的选股与计划。</span><span class="spacer"></span><button class="btn sm primary" data-action="openRollover">盘后更新 →</button></div>'
+    : (state.meta && state.meta.isDemo
+        ? '<div class="banner"><b>示例数据</b><span>复盘 ' + shortDate(state.review.date) + ' 收盘 → 计划 ' + shortDate(state.review.planDate) + ' · 数据来自公开收盘复盘整理 · 页面上的数字都可改，改完自动保存到本机 · 不构成投资建议</span><span class="spacer"></span><button class="btn sm ghost" data-action="goTab" data-tab="review">去复盘校准 →</button></div>'
+        : '<div class="banner info"><b>已更新</b><span>复盘 ' + shortDate(state.review.date) + ' → 计划 ' + shortDate(state.review.planDate) + '（' + esc((state.meta && state.meta.updatedAt) || todayStr()) + ' 更新）· 数据保存在本机浏览器 · 不构成投资建议</span><span class="spacer"></span><button class="btn sm ghost" data-action="goTab" data-tab="review">看复盘 →</button></div>');
+
+  return ''
+    + bannerHtml
+    + '<div class="grid g-12">'
+    +   '<div class="col-8 card">'
+    +     '<div class="card-head"><span class="eyebrow">STEP 01 · 先定周期，再谈个股</span><span class="pill ' + (cap === 0 ? 'danger' : cap <= 10 ? 'warn' : 'ok') + '">' + info.title + '</span></div>'
+    +     '<div class="stage-bar">' + stageBar + '</div>'
+    +     '<div class="verdict-line"><span class="dot"></span><span>' + st.reason + '</span></div>'
+    +     '<div class="metrics">'
+    +       '<div class="metric"><label>最高连板</label><b>' + c.maxBoard + '<small>板</small></b></div>'
+    +       '<div class="metric"><label>涨停 / 跌停 / 炸板</label><b>' + c.limitUp + '<small>/</small>' + c.limitDown + '<small>/</small>' + (c.burst || 0) + '</b></div>'
+    +       '<div class="metric"><label>核按钮</label><b>' + c.nuke + '<small>家</small></b></div>'
+    +       '<div class="metric"><label>新题材首板</label><b>' + c.newThemeFirst + '<small>只</small></b></div>'
+    +       '<div class="metric"><label>梯队</label><b>' + (LADDER[c.ladder] || '—') + '</b></div>'
+    +       '<div class="metric"><label>中军</label><b>' + (ARMY[c.army] || '—') + '</b></div>'
+    +       '<div class="metric"><label>舆论</label><b>' + (SENTIMENT[c.sentiment] || '—') + '</b></div>'
+    +       '<div class="metric"><label>鱼尾信号</label><b>' + fish + '<small>/ 5</small></b></div>'
+    +     '</div>'
+    +     '<div class="cycle-form">' + cycleForm + '</div>'
+    +     '<div class="sub" style="margin-top:10px">判定顺序按可靠性：跌停家数与核按钮 → 连板高度 → 梯队 → 中军 → 舆论；软硬冲突时信硬的。改任一参数，全站（选股 / 计划 / 复盘）的仓位上限同步重算。</div>'
+    +   '</div>'
+    +   '<div class="col-4 card">'
+    +     '<div class="card-title">今天能做多重 <span class="hint">仓位跟着确定性走</span></div>'
+    +     '<div class="ring-wrap">'
+    +       '<div class="ring" style="background:conic-gradient(var(--red) 0 ' + cap + '%, rgba(255,255,255,.07) ' + cap + '% 100%)"><div class="ring-in"><b>' + cap + '<small>%</small></b><span>仓位上限</span></div></div>'
+    +       '<div class="ring-side"><div class="big">' + info.posLabel + '</div><p>' + (st.key === 'qidong' && st.variant === '主升验证期' ? '试错仓：只做确认，不加仓' : st.key === 'gaochao' && st.variant && st.variant.indexOf('退潮预警') >= 0 ? '高位分歧 + 退潮预警：只减不加，先处理弱票' : st.key === 'gaochao' ? '持仓者盛宴，持币者禁区' : '单票 ≤35%，总仓 ≤70%，持仓 2~3 只') + '</p></div>'
+    +     '</div>'
+    +     '<div class="do-list"><div><span class="k ok">做</span><p>' + info.do + '</p></div><div><span class="k no">不做</span><p>' + info.dont + '</p></div></div>'
+    +     '<div class="mantra">' + mantra + '</div>'
+    +   '</div>'
+    +   '<div class="col-8 card">'
+    +     '<div class="card-title">六步漏斗 <span class="hint">候选池 ' + total + ' 只 · 任何一步答不出 → 不做</span></div>'
+    +     '<div class="funnel">' + funnel + '</div>'
+    +     '<div class="funnel-note">' + funnelNote + '</div>'
+    +   '</div>'
+    +   '<div class="col-4 card">'
+    +     '<div class="card-title">鱼尾信号 <span class="hint">出现 2 个以上 → 不接力</span></div>'
+    +     '<div class="fish-count ' + (fish >= 2 ? 'warn' : '') + '"><b>' + fish + '</b><span>/ 5 个特征</span></div>'
+    +     '<div class="fish-list">' + fishHtml + '</div>'
+    +     '<div class="fish-alert ' + (fish >= 2 ? 'warn' : '') + '">' + (fish >= 2 ? '鱼尾警戒：出现 ' + fish + ' 个特征 → 不接力，持仓分批减，断板清仓。' : '未触发（≥2 触发）：持仓者分批减，空仓者不追。') + '</div>'
+    +   '</div>'
+    +   '<div class="col-8 card">'
+    +     '<div class="card-title">候选速览 <span class="hint">按处理优先级排序：先弱后强 · 蓝色＝观察</span><button class="btn sm ghost right" data-action="goTab" data-tab="plan">看操作计划 ›</button></div>'
+    +     '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>序</th><th>标的</th><th>角色定位</th><th>新开仓结论</th><th>动作</th><th>锚位</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>'
+    +     '<div class="sub" style="margin-top:10px">「不做」＝ 新开仓方向；动作见操作计划。颜色＝处理优先级（红=先走 · 黄=减半 · 绿=持有 · 蓝=观察），不是涨跌。</div>'
+    +   '</div>'
+    +   '<div class="col-4 card">'
+    +     '<div class="card-title">风控闸门 <span class="hint">凌驾个股，触发即执行</span></div>'
+    +     '<div class="gates">' + gates.map(g => '<div class="gate ' + g.st + '"><span class="gdot"></span><div class="g-main"><div class="g-name">' + g.name + '</div><div class="g-val">' + g.val + '</div><div class="g-note">' + g.note + '</div></div></div>').join('') + '</div>'
+    +   '</div>'
+    + '</div>';
+}
+
+/* ---- 每日选股 ---- */
+const FILTERS = [
+  {k:'all', label:'全部'},
+  {k:'buy', label:'可做（六步全过）'},
+  {k:'nobuy', label:'不做（新开仓）'},
+  {k:'sell', label:'先走'},
+  {k:'half', label:'减半'},
+  {k:'hold', label:'持有'},
+  {k:'watch', label:'观察'}
+];
+function matchFilter(s, b, k){
+  if(k === 'all') return true;
+  if(k === 'buy') return b.allPass;
+  if(k === 'nobuy') return !b.allPass;
+  if(k === 'sell') return s.priority === 1;
+  if(k === 'half') return s.priority === 2;
+  if(k === 'hold') return s.priority === 3 || s.priority === 4;
+  if(k === 'watch') return s.priority === 5;
+  return true;
+}
+function renderPick(){
+  const st = currentStage();
+  const info = stageInfo(st);
+  const items = state.stocks.map((s,i) => ({s, i, b: buildSteps(s, st)}));
+  const buyable = items.filter(x => x.b.allPass).length;
+  const mainline = items.filter(x => x.s.mainlinePass).length;
+
+  const counts = {};
+  FILTERS.forEach(f => { counts[f.k] = items.filter(x => matchFilter(x.s, x.b, f.k)).length; });
+
+  const chips = FILTERS.map(f => '<button class="chip ' + (ui.filter === f.k ? 'on' : '') + '" data-action="filter" data-k="' + f.k + '">' + f.label + '<span class="c">' + counts[f.k] + '</span></button>').join('');
+
+  const shown = items.filter(x => matchFilter(x.s, x.b, ui.filter));
+
+  const cards = shown.map(({s, i, b}) => {
+    const p = PRIORITY[s.priority] || PRIORITY[4];
+    const d = distToAnchor(s);
+    const chgCls = s.change > 0 ? 'up' : s.change < 0 ? 'down' : 'flat';
+    const chgTxt = (s.change > 0 ? '▲ +' : s.change < 0 ? '▼ ' : '') + Number(s.change).toFixed(2) + '%';
+    const stepsHtml = b.rows.map((r, k) =>
+      '<div class="step-row ' + (r.pass ? 'pass' : 'fail') + '"><span class="s-ico">' + (r.pass ? '✓' : '✗') + '</span><span class="s-label">' + ORD[k] + ' ' + r.label + '</span><span class="s-note">' + esc(r.note) + '</span></div>'
+    ).join('');
+    const failTxt = b.failRows.length ? '卡在 ' + b.failRows.map(k => ORD[k]).join('') + ' 步' : '六步全过';
+    const concl = b.allPass
+      ? '<span>六步结论</span><b>可做</b><span class="pill ok">建议仓位 ' + b.pos.text + '</span>'
+      : '<span>六步结论</span><b>不做（新开仓）</b><span>' + failTxt + '</span>';
+    return ''
+      + '<article class="card stock-card tone-' + p.tone + '">'
+      +   '<div class="stock-top">'
+      +     '<div class="stock-id"><span class="ord">' + (ORD[i] || '·') + '</span><div><div class="stock-name">' + esc(s.name) + '<span class="code">' + esc(s.code) + '</span></div><div class="stock-tags"><span class="tag">' + esc(s.theme) + '</span><span class="tag role">' + esc(s.roleLabel || ROLES[s.roleKey].label) + '</span></div></div></div>'
+      +     '<span class="tag tone-' + p.tone + '" style="font-weight:700">' + (b.allPass ? '可做' : '不新开仓') + '</span>'
+      +   '</div>'
+      +   '<p class="snapshot">' + esc(s.snapshot) + '</p>'
+      +   '<div class="metric-row">'
+      +     '<div><label>现价</label><b>' + fmt(s.price) + '</b><span class="hint ' + chgCls + '">' + chgTxt + '</span></div>'
+      +     '<div><label>连板</label><b>' + esc(s.board) + '</b><span class="hint">&nbsp;</span></div>'
+      +     '<div><label>换手</label><b>' + esc(s.turnover) + '</b><span class="hint">&nbsp;</span></div>'
+      +     '<div><label>锚位</label><b>' + (s.anchor ? fmt(s.anchor) : '—') + '</b><span class="hint">' + esc(s.anchorNote || '—') + '</span></div>'
+      +     '<div><label>止损参考</label><b>' + (s.anchor ? fmt(b.stop.price) : '—') + '</b><span class="hint">' + esc(s.anchor ? b.stop.src : '仅观察，不设锚') + '</span></div>'
+      +     '<div><label>距锚</label><b>' + (d == null ? '—' : d.toFixed(1) + '%') + '</b><span class="hint">跌到锚的距离</span></div>'
+      +   '</div>'
+      +   '<div class="steps-mini">' + stepsHtml + '</div>'
+      +   '<div class="conclusion"><div class="c-main">' + concl + '</div><div class="c-sub">持仓动作：<b>' + p.label + '</b></div></div>'
+      +   '<div class="reverse-box"><span>反向条件 · 什么情况下我错了</span>' + esc(s.reverse || '—') + '</div>'
+      +   '<div class="card-actions"><button class="btn sm ghost" data-action="editStock" data-id="' + s.id + '">编辑</button><button class="btn sm ghost danger" data-action="delStock" data-id="' + s.id + '">删除</button></div>'
+      + '</article>';
+  }).join('');
+
+  return ''
+    + '<div class="tab-head">'
+    +   '<div><h1>每日选股 <span class="date-chip">' + shortDate(state.review.planDate) + ' 盘前</span></h1><p>先定主线，再定角色。六步全过才算「可做」；任何一步不过 = 不做。不荐股——只判定你自选池里的票，陌生票一律归为模式外。</p></div>'
+    +   '<div class="head-actions"><button class="btn primary" data-action="addStock">＋ 录入标的</button></div>'
+    + '</div>'
+    + '<div class="summary-strip">'
+    +   '<div class="sum-item"><b>' + items.length + '</b><span>候选</span></div>'
+    +   '<div class="sum-item"><b style="color:' + (buyable ? 'var(--green)' : 'var(--red2)') + '">' + buyable + '</b><span>可新开仓</span></div>'
+    +   '<div class="sum-item"><b>' + (items.length - buyable) + '</b><span>不做 / 持仓管理</span></div>'
+    +   '<div class="sum-item"><b>' + mainline + '</b><span>主线内</span></div>'
+    +   '<div class="sum-item"><b style="color:var(--cyan)">' + info.title + '</b><span>仓位上限 ' + info.cap + '%</span></div>'
+    + '</div>'
+    + '<div class="filter-row">' + chips + '</div>'
+    + (shown.length
+        ? '<div class="stock-grid">' + cards + '</div>'
+        : '<div class="empty-state"><b>' + (ui.filter === 'buy' ? '今日没有模式内买点' : '这个筛选下没有标的') + '</b>' + (ui.filter === 'buy' ? '「不做」是这套体系的正常输出，不是失败。模式内的「错过」是合理成本。' : '换个筛选条件，或点右上角「录入标的」。') + '</div>')
+    + '<div class="sub" style="margin-top:14px">规则说明：① 止损参考 = max(锚位, 现价×0.93)——锚位与 -5%~-7% 硬线取更近的那个；② 盈亏比 = (第一压力位 − 入场价) ÷ (入场价 − 止损价)，≥3:1 才做（最低 2:1），算不出来就不做；③ 本页只做判定，不构成买卖建议。</div>';
+}
+
+/* ---- 操作计划 ---- */
+function renderPlan(){
+  const st = currentStage();
+  const info = stageInfo(st);
+  const items = state.stocks.map((s,i) => ({s, i})).sort((a,b) => a.s.priority - b.s.priority);
+
+  const hard = HARD_LINES.map(h => '<div class="hardline"><div class="hl-no">' + h.no + '</div><p>' + h.text + '</p></div>').join('');
+
+  const cards = items.map(({s, i}) => {
+    const p = PRIORITY[s.priority] || PRIORITY[4];
+    const d = distToAnchor(s);
+    const stop = stopRef(s);
+    const tiers = [0,1,2].map(k =>
+      '<div class="tier k' + k + '"><span class="t-k">' + ['强','中','弱'][k] + '</span><p>' + esc((s.tiers && s.tiers[k]) || '—') + '</p></div>'
+    ).join('');
+    return ''
+      + '<article class="card plan-card tone-' + p.tone + '">'
+      +   '<div class="plan-head">'
+      +     '<span class="plan-order">' + (ORD[s.priority - 1] || '·') + '</span>'
+      +     '<div class="plan-id"><b>' + esc(s.name) + '</b><span class="code">' + esc(s.code) + '</span><span class="tag">' + esc(s.theme) + '</span><span class="tag role">' + esc(s.roleLabel || ROLES[s.roleKey].label) + '</span></div>'
+      +     '<label class="plan-done chk"><input type="checkbox" data-bind="stocks.' + i + '.done" ' + (s.done ? 'checked' : '') + '> 已处理</label>'
+      +     '<span class="prio-badge">' + p.label + '</span>'
+      +   '</div>'
+      +   '<div class="plan-body">'
+      +     '<div class="plan-col">'
+      +       '<div class="mini-label">' + shortDate(state.review.date) + ' 快照</div>'
+      +       '<p class="snap-sm">' + esc(s.snapshot) + '</p>'
+      +       '<div class="mini-label">核心动作</div>'
+      +       '<p class="action-text">' + esc(s.action) + '</p>'
+      +     '</div>'
+      +     '<div class="plan-col">'
+      +       '<div class="anchor-box">'
+      +         '<div><label>锚位 / 止损</label><b>' + (s.anchor ? fmt(s.anchor) : '—') + '</b><span>' + esc(s.anchorNote || '—') + '</span></div>'
+      +         '<div><label>现价 · 距锚</label><b>' + fmt(s.price) + '</b><span>' + (d == null ? '—' : d.toFixed(1) + '% 到锚') + '</span></div>'
+      +       '</div>'
+      +       '<div class="mini-label">竞价三档应对 <span>9:20 后看真实匹配价</span></div>'
+      +       '<div class="tiers">' + tiers + '</div>'
+      +     '</div>'
+      +     '<div class="plan-col">'
+      +       '<div class="mini-label">反向条件 · 什么情况下我错了</div>'
+      +       '<p class="reverse-text">' + esc(s.reverse || '—') + '</p>'
+      +       '<div class="mini-label">凌驾条件</div>'
+      +       '<div class="kill-line">' + KILL_TEXT + '</div>'
+      +     '</div>'
+      +   '</div>'
+      + '</article>';
+  }).join('');
+
+  const firstTwo = items.slice(0,2).map(x => (ORD[x.s.priority - 1] || '·') + ' ' + x.s.name + '（' + (PRIORITY[x.s.priority] || PRIORITY[4]).label + '）').join(' → ');
+  const baseLine = items.map(x => x.s.name + ' ' + fmt(x.s.price)).join(' ／ ');
+  const orderLine = items.map(x => x.s.name).join(' → ');
+  const buyableCnt = state.stocks.filter(s => buildSteps(s, st).allPass).length;
+
+  const timeline = [
+    {t:'9:15–9:20', b:'集合竞价 · 可挂可撤', p:'虚拟价会变，虚高诱多不作数——不能据此判低开。只观察，不决策。'},
+    {t:'9:20–9:25', b:'集合竞价 · 不可撤单', p:'真实匹配价≈最终开盘价。判「低开」与挂单就在这里；弱票挂低价确保成交。', act:'先处理 ' + (firstTwo || '—')},
+    {t:'9:25', b:'开盘价定格', p:'基准昨收：' + (baseLine || '—') + '。低开无承接要三条叠加：低开幅度 + 买盘未匹配量堆积 + 匹配价继续下移。'},
+    {t:'9:30–10:00', b:'开盘半小时', p:'弱票反抽不过均价线即走；强票看分时流畅度。绝不补仓摊成本。', act:'先弱后强：' + (orderLine || '—')},
+    {t:'盘中', b:'只做预期对照，不做新判断', p:'超预期 → 持股 / 打回封；符合预期 → 持股或分批止盈；不及预期 → 竞价或开盘速走。该强不强则为弱，该弱不弱则为强。'},
+    {t:'14:30–15:00', b:'尾盘 · 首分歧低吸窗口', p:'只在主升期、首次爆量分歧未断板时有效。' + (buyableCnt === 0 ? '当前 ' + state.stocks.length + ' 只均无模式内买点 → 新开仓 0，空仓等信号。' : '当前有 ' + buyableCnt + ' 只六步全过，按仓位建议与防守锚执行。'), act: buyableCnt === 0 ? '今天不新开仓' : '按计划执行 ' + buyableCnt + ' 只'}
+  ].map(x => '<div class="tl-item"><div class="tl-time">' + x.t + '</div><div class="tl-body"><b>' + x.b + '</b><p>' + x.p + '</p>' + (x.act ? '<span class="tl-act">' + x.act + '</span>' : '') + '</div></div>').join('');
+
+  const expectRows = [
+    ['昨日烂板 / 分歧，今日高开 2%~5% 且带量快速上攻', '超预期（弱转强）', '持股不动，或打回封加仓', 'ok'],
+    ['昨日强板今日小幅溢价 1%~3%，或昨日分歧今日平开震荡换手', '符合预期', '看分时流畅度，决定持股或分批止盈', 'warn'],
+    ['昨日强板今日平开 / 低开闷杀；板块大涨它独弱；竞价无量', '不及预期', '竞价或开盘速走，绝不补仓', 'danger']
+  ].map(r => '<tr><td class="wrap-cell">' + r[0] + '</td><td><span class="pill ' + r[3] + '">' + r[1] + '</span></td><td class="wrap-cell">' + r[2] + '</td></tr>').join('');
+
+  return ''
+    + '<div class="tab-head">'
+    +   '<div><h1>操作计划 <span class="date-chip">' + shortDate(state.review.planDate) + '</span><span class="date-chip">' + info.title + ' · 上限 ' + info.cap + '%</span></h1><p>口径：' + shortDate(state.review.date) + ' 收盘公开行情整理｜' + shortDate(state.review.planDate) + ' 以实时竞价与量能为准｜按体系「情绪周期超短」推演。先弱后强，逐只处理。</p></div>'
+    +   '<div class="head-actions"><button class="btn ghost sm" data-action="goTab" data-tab="pick">← 回选股看六步</button></div>'
+    + '</div>'
+    + '<div class="banner"><b>先看硬线</b><span>下面四条凌驾个股，触发即执行，不临场发挥。</span></div>'
+    + '<div class="hardlines">' + hard + '</div>'
+    + '<div class="legend">颜色＝处理优先级（非涨跌）：<span style="color:var(--red2)">红=先走</span> · <span style="color:var(--amber)">黄=减半</span> · <span style="color:var(--green)">绿=持有管理</span> · <span style="color:var(--blue)">蓝=观察（不参与）</span>。锚位为市场参考价，按你的成本价另算 -5%~-7% 硬线。</div>'
+    + cards
+    + '<div class="grid g-12" style="margin-top:4px">'
+    +   '<div class="col-7 card">'
+    +     '<div class="card-title">竞价时间点与「低开」判定 <span class="hint">9:20 后才是真的</span></div>'
+    +     '<div class="timeline">' + timeline + '</div>'
+    +   '</div>'
+    +   '<div class="col-5 stack">'
+    +     '<div class="card">'
+    +       '<div class="card-title">盈亏比计算器 <span class="hint">先算清亏多少，再想赚多少</span></div>'
+    +       '<div class="calc-grid">'
+    +         '<label class="fld"><span>入场价（元）</span><input class="inp" id="calcEntry" type="number" step="0.01" value="10" data-calc="1"></label>'
+    +         '<label class="fld"><span>止损价 / 锚（元）</span><input class="inp" id="calcStop" type="number" step="0.01" value="9.4" data-calc="1"></label>'
+    +         '<label class="fld"><span>第一压力位（元）</span><input class="inp" id="calcTarget" type="number" step="0.01" value="12" data-calc="1"></label>'
+    +       '</div>'
+    +       '<div class="calc-out" id="calcOut"></div>'
+    +       '<div class="sub" style="margin-top:10px">规则：盈亏比 =（压力位 − 入场价）÷（入场价 − 止损价）。≥3 达标可做；2~3 仅最低线；&lt;2 不做。示例 10 / 9.4 / 12 → 3.33 : 1。</div>'
+    +     '</div>'
+    +     '<div class="card">'
+    +       '<div class="card-title">盘中预期对照 <span class="hint">买完之后，盘中只做这一件事</span></div>'
+    +       '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>实际走势</th><th>判定</th><th>动作</th></tr></thead><tbody>' + expectRows + '</tbody></table></div>'
+    +       '<div class="sub" style="margin-top:10px">核心判据：该强不强则为弱，该弱不弱则为强。强弱不看涨跌，看「和预期比」。</div>'
+    +     '</div>'
+    +   '</div>'
+    + '</div>';
+}
+
+/* ---- 复盘中心 ---- */
+function renderReview(){
+  const st = currentStage();
+  const info = stageInfo(st);
+  const steps = state.review.steps || [];
+  const doneCount = steps.filter(s => s.done).length;
+  const stats = tradeStats();
+  const rv = reviewVerdict(stats);
+  const drawdown = Number(state.review.drawdown) || 0;
+
+  const autoCycle = '周期定性（自动）：<b>' + info.title + '</b> · 仓位上限 ' + info.cap + '% · ' + st.reason + ' 明日动作：' + info.do + '；不做什么：' + info.dont + '。';
+
+  const sop = steps.map((s, i) => {
+    const auto = i === 1 ? '<div class="sop-auto">' + autoCycle + '</div>' : '';
+    return ''
+      + '<div class="sop-step ' + (s.done ? 'done' : '') + '">'
+      +   '<div class="sop-head">'
+      +     '<span class="sop-no">' + (i + 1) + '</span>'
+      +     '<div class="sop-t"><b>' + esc(s.title) + '</b><span>' + esc(s.sub) + '</span></div>'
+      +     '<label class="chk"><input type="checkbox" data-bind="review.steps.' + i + '.done" ' + (s.done ? 'checked' : '') + '> 完成</label>'
+      +   '</div>'
+      +   auto
+      +   '<textarea class="inp" rows="' + (i === 0 ? 5 : 4) + '" data-bind="review.steps.' + i + '.text" placeholder="写下你的复盘…">' + esc(s.text) + '</textarea>'
+      + '</div>';
+  }).join('');
+
+  const reviewRows = state.stocks.map((s, i) => {
+    const opts = VERDICT_OPTS.map(v => '<option value="' + v + '" ' + (s.reviewVerdict === v ? 'selected' : '') + '>' + v + '</option>').join('');
+    return '<tr>'
+      + '<td class="name-cell"><b>' + esc(s.name) + '</b><span>' + esc(s.code) + '</span></td>'
+      + '<td class="num">' + (s.anchor ? fmt(s.anchor) : '—') + '<div class="sub">' + esc(s.anchorNote || '') + '</div></td>'
+      + '<td style="min-width:230px"><textarea class="inp" rows="2" data-bind="stocks.' + i + '.reviewActual">' + esc(s.reviewActual) + '</textarea></td>'
+      + '<td><select class="inp" data-bind="stocks.' + i + '.reviewVerdict">' + opts + '</select></td>'
+      + '<td style="min-width:200px"><input class="inp one" type="text" data-bind="stocks.' + i + '.reviewAction" value="' + esc(s.reviewAction) + '"></td>'
+      + '</tr>';
+  }).join('');
+
+  const tradeRows = state.trades.slice().sort((a,b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0).map(t => {
+    const p = pnl(t);
+    const pc = p > 0 ? 'up' : p < 0 ? 'down' : 'flat';
+    return '<tr>'
+      + '<td class="num">' + esc(t.date.slice(5)) + '</td>'
+      + '<td class="name-cell"><b>' + esc(t.name) + '</b><span>' + esc(t.buyType) + '</span></td>'
+      + '<td>' + (t.inMode ? '<span class="pill ok">模式内</span>' : '<span class="pill danger">模式外</span>') + '</td>'
+      + '<td class="num">' + fmt(t.entry) + ' <span class="sub">→</span> ' + fmt(t.exit) + '</td>'
+      + '<td class="num ' + pc + '">' + (p > 0 ? '+' : '') + p.toFixed(2) + '%</td>'
+      + '<td>' + esc(t.expect) + '</td>'
+      + '<td class="wrap-cell">' + esc(t.reason) + '</td>'
+      + '<td>' + (t.flag ? '<span class="tag tone-red">' + esc(t.flag) + '</span>' : '<span class="sub">—</span>') + '</td>'
+      + '<td style="white-space:nowrap"><button class="btn sm ghost danger" data-action="delTrade" data-id="' + t.id + '">删</button></td>'
+      + '</tr>';
+  }).join('');
+
+  const flags = state.trades.filter(t => t.flag);
+  const flagHtml = flags.length
+    ? flags.map(t => '<div class="flag-item"><span class="f-date">' + esc(t.date.slice(5)) + '</span><div><b>' + esc(t.name) + ' · ' + esc(t.flag) + '</b>　盈亏 <span class="mono">' + pnl(t).toFixed(2) + '%</span><br><span class="sub">' + esc(t.reason) + '　→ 当场动作：发现即减 / 清，不补仓；次日竞价或开盘不论输赢直接走。</span></div></div>').join('')
+    : '<div class="no-flag">本月无违章记录——模式外交易占比趋近 0，继续保持。</div>';
+
+  const errGrid = [
+    ['买错', '模式外随手单', '听消息、跟风、退潮接力中位 → 发现即减 / 清，不补仓；次日竞价或开盘直接走。'],
+    ['卖错', '操作变形', '卖飞 → 等下次模式内机会，不追杂毛发泄；破锚 → 分时反抽不过均价线必须全清。'],
+    ['节奏错', '退潮期打接力', '当天立刻停止一切新开仓，承认错，清理走弱持仓，收回流动性。'],
+    ['系统错', '子模式失效', '某子模式一段时间统计胜率 <30% 且盈亏比极差 → 冻结该子模式，微调参数，写入交易手册。']
+  ].map(e => '<div class="err-card"><b>' + e[0] + ' · ' + e[1] + '</b><span>' + e[2] + '</span></div>').join('');
+
+  const gates = [
+    {n:'连亏闸门', v:'当前连亏 ' + stats.curStreak + ' 笔（历史最大 ' + stats.maxStreak + ' 笔）', s: stats.curStreak >= 2 ? 'danger' : stats.maxStreak >= 2 ? 'warn' : 'ok', note: stats.curStreak >= 2 ? '触发：降至试错仓或空仓 3~5 天' : '连亏 2~3 笔 → 主动降到试错仓或空仓 3~5 天'},
+    {n:'回撤闸门', v:'阶段回撤 ' + drawdown.toFixed(1) + '%', s: drawdown <= -15 ? 'danger' : drawdown <= -10 ? 'warn' : 'ok', note:'-10%~-15% → 停止开新仓，直到找回节奏'},
+    {n:'周期闸门', v: info.title + ' · 上限 ' + info.cap + '%', s: info.cap === 0 ? 'danger' : info.cap <= 10 ? 'warn' : 'ok', note:'情绪进入退潮 → 全线降仓或空仓'},
+    {n:'模式外闸门', v:'模式外亏损占比 ' + stats.outPct.toFixed(1) + '%', s: stats.outPct > 20 ? 'danger' : stats.outPct > 10 ? 'warn' : 'ok', note:'目标趋近 0'}
+  ].map(g => '<div class="gate ' + g.s + '"><span class="gdot"></span><div class="g-main"><div class="g-name">' + g.n + '</div><div class="g-val">' + g.v + '</div><div class="g-note">' + g.note + '</div></div></div>').join('');
+
+  return ''
+    + '<div class="tab-head">'
+    +   '<div><h1>复盘中心 <span class="date-chip">复盘 ' + shortDate(state.review.date) + ' → 计划 ' + shortDate(state.review.planDate) + '</span><span class="date-chip">SOP ' + doneCount + '/' + steps.length + '</span></h1><p>收盘后 30~60 分钟。五步 SOP 产出周期定性 → 同步到选股与计划的仓位上限；交易日志统计四个数，用数据而不是感觉评估系统。每天收盘后点右上角「盘后更新」，用当日收盘数据滚动到下一交易日。</p></div>'
+    +   '<div class="date-edit"><label>复盘日 <input type="date" class="inp sm" data-bind="review.date" value="' + esc(state.review.date) + '"></label><label>计划日 <input type="date" class="inp sm" data-bind="review.planDate" value="' + esc(state.review.planDate) + '"></label></div>'
+    + '</div>'
+    + '<div class="grid g-12">'
+    +   '<div class="col-7 card">'
+    +     '<div class="card-title">每日复盘 SOP <span class="hint">五步，缺一步都不算复盘</span><span class="right pill ' + (doneCount === steps.length ? 'ok' : 'warn') + '">' + doneCount + ' / ' + steps.length + ' 已完成</span></div>'
+    +     '<div class="sop">' + sop + '</div>'
+    +   '</div>'
+    +   '<div class="col-5 stack">'
+    +     '<div class="card">'
+    +       '<div class="card-title">周期定性 <span class="hint">第 2 步的自动结论，联动全站</span></div>'
+    +       '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px"><span class="pill blue" style="font-size:13px;padding:5px 12px">' + info.title + '</span><span class="pill ' + (info.cap === 0 ? 'danger' : info.cap <= 10 ? 'warn' : 'ok') + '">仓位上限 ' + info.cap + '%</span></div>'
+    +       '<p class="sub" style="margin-bottom:10px;color:#cbd7e8">' + st.reason + '</p>'
+    +       '<div class="do-list"><div><span class="k ok">做</span><p>' + info.do + '</p></div><div><span class="k no">不做</span><p>' + info.dont + '</p></div></div>'
+    +     '</div>'
+    +     '<div class="card">'
+    +       '<div class="card-title">动态降仓 · 三条自动止损线 <span class="hint">针对你自己的状态</span></div>'
+    +       '<div class="gates">' + gates + '</div>'
+    +       '<div style="margin-top:10px"><label class="fld"><span>阶段回撤（%，负数）</span><input class="inp" type="number" step="0.1" data-bind="review.drawdown" data-num="1" value="' + drawdown + '"></label></div>'
+    +     '</div>'
+    +   '</div>'
+    +   '<div class="col-12 card">'
+    +     '<div class="card-title">持仓校验 <span class="hint">锚守住了吗 · 走势符合预期吗 · 谁进次日竞价优先处理名单</span></div>'
+    +     '<div class="tbl-wrap"><table class="tbl review-tbl"><thead><tr><th>标的</th><th>锚位</th><th>' + shortDate(state.review.date) + ' 实际走势</th><th>判定</th><th>次日动作</th></tr></thead><tbody>' + reviewRows + '</tbody></table></div>'
+    +   '</div>'
+    +   '<div class="col-12 card">'
+    +     '<div class="card-title">交易日志与周 / 月统计 <span class="hint">记四问：模式内？符合预期？盈亏根因？违章？</span><button class="btn sm ghost right" data-action="goTab" data-tab="pick">去选股页 ›</button></div>'
+    +     '<div class="stat-grid">'
+    +       '<div class="stat ' + (stats.winRate >= 50 ? 'ok' : stats.winRate >= 30 ? 'warn' : 'danger') + '"><label>模式内胜率</label><b>' + stats.winRate.toFixed(1) + '%</b><span>模式内 ' + stats.inCount + ' 笔 · 胜 ' + stats.wins + ' / 负 ' + stats.losses + '</span></div>'
+    +       '<div class="stat ' + (stats.rr >= 3 ? 'ok' : stats.rr >= 2 ? 'warn' : 'danger') + '"><label>盈亏比</label><b>' + (stats.rr ? stats.rr.toFixed(2) : '—') + ' : 1</b><span>均盈 ' + stats.avgWin.toFixed(1) + '% ÷ 均亏 ' + stats.avgLoss.toFixed(1) + '%（≥3 才做，最低 2）</span></div>'
+    +       '<div class="stat ' + (stats.curStreak >= 2 ? 'danger' : stats.maxStreak >= 2 ? 'warn' : 'ok') + '"><label>最大连亏</label><b>' + stats.maxStreak + ' 笔</b><span>当前连亏 ' + stats.curStreak + ' 笔 · 连亏 2~3 笔触发降仓</span></div>'
+    +       '<div class="stat ' + (stats.outPct > 10 ? 'danger' : 'ok') + '"><label>模式外亏损占比</label><b>' + stats.outPct.toFixed(1) + '%</b><span>模式外亏损 ' + stats.outLoss.toFixed(1) + ' 点 ÷ 全部亏损 ' + stats.allLoss.toFixed(1) + ' 点（目标 → 0）</span></div>'
+    +     '</div>'
+    +     '<div class="verdict-box ' + (rv.ok ? 'ok' : 'bad') + '">'
+    +       '<h4>' + (rv.ok ? '系统 OK，只微调参数' : '冻结审视，不要急着换模式') + '</h4>'
+    +       '<p>' + (rv.ok ? '模式外趋近 0，且胜率与盈亏比可接受 → 系统 OK，只微调参数。' : '先修最漏的那一项；换模式会让你永远拿不到足够样本。') + '</p>'
+    +       (rv.issues.length ? '<ul>' + rv.issues.map(x => '<li>' + x + '</li>').join('') + '</ul>' : '')
+    +     '</div>'
+    +     '<div class="tbl-wrap" style="margin-top:14px"><table class="tbl"><thead><tr><th>日期</th><th>标的 / 买点</th><th>模式</th><th>入场 → 出场</th><th>盈亏</th><th>符合预期</th><th>盈亏归因</th><th>违章标记</th><th></th></tr></thead><tbody>' + (tradeRows || '<tr><td colspan="9" class="sub" style="text-align:center;padding:22px">还没有交易记录，在下方记一笔。</td></tr>') + '</tbody></table></div>'
+    +     '<form id="tradeForm" class="trade-form" autocomplete="off">'
+    +       '<input class="inp" type="date" name="date" value="' + esc(state.review.date) + '" required>'
+    +       '<input class="inp" type="text" name="name" placeholder="标的名称" required>'
+    +       '<select class="inp" name="buyType"><option>主升首分歧低吸</option><option>弱转强确认</option><option>波段有效买点</option><option>B 点</option><option>缩量回踩止跌</option><option>跟风补涨（模式外）</option><option>其他</option></select>'
+    +       '<select class="inp" name="inMode"><option value="1">模式内</option><option value="0">模式外</option></select>'
+    +       '<input class="inp" type="number" step="0.01" name="entry" placeholder="入场价" required>'
+    +       '<input class="inp" type="number" step="0.01" name="exit" placeholder="出场价" required>'
+    +       '<select class="inp" name="expect"><option>符合预期</option><option>超预期</option><option>不及预期</option></select>'
+    +       '<select class="inp" name="flag"><option value="">无违章</option><option>买错 · 模式外随手单</option><option>卖错 · 操作变形</option><option>节奏错 · 退潮接力</option><option>系统错 · 子模式失效</option></select>'
+    +       '<input class="inp span2" type="text" name="reason" placeholder="盈亏归因：靠系统赚的，还是靠运气蒙的？">'
+    +       '<div class="submit-cell span2"><button class="btn primary" type="submit">＋ 记一笔</button></div>'
+    +     '</form>'
+    +   '</div>'
+    +   '<div class="col-12 card">'
+    +     '<div class="card-title">错误台账 · 红灯标注 <span class="hint">按月统计，逼「模式外交易占比」趋近于 0</span></div>'
+    +     flagHtml
+    +     '<div class="err-grid">' + errGrid + '</div>'
+    +     '<div class="sub" style="margin-top:10px">原文心法：你可以买错、卖错、踏空，这都正常；唯一不能原谅的是明知错了还扛、还补仓、还骗自己会回来的。</div>'
+    +   '</div>'
+    + '</div>';
+}
+
+/* ---- 体系速查 ---- */
+const QUICKREF_HTML = ''
+  + '<div class="tab-head"><div><h1>体系速查 <span class="date-chip">野人哥交易笔记 · 结构化</span></h1><p>44 页 / 2.5 万字直播笔记被压成一条必须按顺序走的流水线：① 定周期 → ② 定主线 → ③ 定角色 → ④ 对买点 → ⑤ 定仓位 → ⑥ 写防守。任何一步答不出来 → 结论就是「不做」。</p></div></div>'
+  + '<div class="grid g-12">'
+  +   '<div class="col-12 card"><div class="card-title">三条铁律 <span class="hint">违反任何一条，后面全部作废</span></div><div class="rule3">'
+  +     '<div><b>RULE 01</b><h4>先定周期，再谈个股</h4><p>选对周期比选对票重要。退潮期里所有买点都无效。</p></div>'
+  +     '<div><b>RULE 02</b><h4>只做模式内</h4><p>模式内的「错过」是合理成本；「做了模式外」是系统漏洞。听消息、跟群、看别人晒单临时起意的，一律模式外。</p></div>'
+  +     '<div><b>RULE 03</b><h4>不知防守不开仓</h4><p>开仓前必须能说出锚定点在哪。说不出来，就是还没到能买的时候。</p></div>'
+  +   '</div></div>'
+  +   '<div class="col-7 card"><div class="card-title">周期 → 仓位 <span class="hint">口诀：冰点试错 → 启动确认加 → 主升做分歧 → 高潮减 → 退潮空仓</span></div>'
+  +     '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>阶段</th><th>识别硬指标</th><th>仓位</th><th>只做这个</th></tr></thead><tbody>'
+  +       '<tr><td><b>冰点</b></td><td class="wrap-cell">高度压 2~3 板，跌停 ≥10~20 家，核按钮频现</td><td class="num">0 或 ≤5%</td><td class="wrap-cell">空仓等信号，盯首个新题材首板</td></tr>'
+  +       '<tr><td><b>启动</b></td><td class="wrap-cell">新题材 ≥2~3 只首板，跌停减少，老龙止跌</td><td class="num">5%~10%</td><td class="wrap-cell">最早封板的先锋 / 潜在龙</td></tr>'
+  +       '<tr><td><b>主升</b></td><td class="wrap-cell">空间龙 ≥4~5 板，梯队完整，中军放量，跌停 &lt;5</td><td class="num">20%~40%</td><td class="wrap-cell">真龙首分歧低吸 / 弱转强</td></tr>'
+  +       '<tr><td><b>高潮</b></td><td class="wrap-cell">板块批量涨停，中位缩量秒板，后排垃圾补涨</td><td class="num">减至 20%~30%</td><td class="wrap-cell">只留最强，只减不加</td></tr>'
+  +       '<tr><td><b>退潮</b></td><td class="wrap-cell">高度标的被核，中位成排跌停，面率 &gt;30%</td><td class="num">0</td><td class="wrap-cell">什么都不做</td></tr>'
+  +     '</tbody></table></div>'
+  +     '<div class="sub" style="margin-top:10px">判定顺序（按可靠性）：跌停家数与核按钮 → 连板高度 → 梯队完整度 → 中军表态 → 舆论温度。软硬冲突时信硬的。主升门槛取严：≥4~5 板（2~4 板仍在「有没有高度」的验证期）。</div>'
+  +   '</div>'
+  +   '<div class="col-5 card"><div class="card-title">四个角色 <span class="hint">只做其中两个</span></div>'
+  +     '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>角色</th><th>判据</th><th>能不能做</th></tr></thead><tbody>'
+  +       '<tr><td><b>空间龙</b></td><td class="wrap-cell">连板最高 + 有带动性 + 梯队完整</td><td><span class="pill ok">主做</span></td></tr>'
+  +       '<tr><td><b>中军</b></td><td class="wrap-cell">百亿以上，机构游资共振，沿均线走趋势</td><td><span class="pill ok">可做（波段）</span></td></tr>'
+  +       '<tr><td><b>补涨龙</b></td><td class="wrap-cell">龙头打出高度后才低位启动，高度 ≤ 龙头 50%~70%</td><td><span class="pill warn">极小仓 / 放弃</span></td></tr>'
+  +       '<tr><td><b>穿越龙</b></td><td class="wrap-cell">旧周期退潮时扛住冰点，新周期率先领涨</td><td><span class="pill blue">机会型</span></td></tr>'
+  +       '<tr><td><b>都不是</b></td><td class="wrap-cell">跟风 / 杂毛：跌的时候没人跟</td><td><span class="pill danger">不做</span></td></tr>'
+  +     '</tbody></table></div>'
+  +     '<div class="sub" style="margin-top:10px">一句话判据：看它跌的时候，小弟跟不跟。跟，是龙头；不跟，是跟风。总龙头必须是市场合力选出来的，不是自己选出来的。</div>'
+  +   '</div>'
+  +   '<div class="col-12 card"><div class="card-title">四型买点 <span class="hint">全部满足才成立；对不上任何一型 = 没有买点，不是「再看看」</span></div><div class="bp-grid">'
+  +     '<div class="bp-card best"><span class="bp-tag">TYPE 01 · 最优</span><h4>主升首分歧低吸</h4><p><b>前置：</b>空间龙 ≥4~5 板 + 梯队完整 + 主升期。</p><p><b>触发：</b>首次爆量分歧未断板（烂板 / 假阴 / 尾盘漏单，收盘仍封住）→ 尾盘低吸或次日弱转强。</p><p><b>防守：</b>分歧日最低价。</p></div>'
+  +     '<div class="bp-card"><span class="bp-tag">TYPE 02</span><h4>弱转强确认</h4><p><b>前置：</b>昨日极端烂板 / 强分歧，板块仍在。</p><p><b>触发：</b>次日竞价高开 2%~5% 带量 + 9:20–9:25 主力吃单 + 开盘快速上攻。</p><p><b>动作：</b>持股或打回封；防守 = 当日最低 -0.5%。</p></div>'
+  +     '<div class="bp-card"><span class="bp-tag">TYPE 03 · 均线体系</span><h4>波段有效买点</h4><p><b>前置：</b>20 日线走平拐头向上（向下时全部无效）+ 5/20 金叉。</p><p><b>触发：</b>首根放量突破阳 / 回踩 10 或 20 日线缩量止跌。</p><p><b>防守：</b>20 日线。</p></div>'
+  +     '<div class="bp-card"><span class="bp-tag">TYPE 04</span><h4>多空博弈转折点（B 点）</h4><p><b>前置：</b>回撤 15%~30% + 地量。</p><p><b>触发：</b>急杀有承接收回均线；缩量止跌小阳 / 十字星 / 长下影。</p><p><b>防守：</b>当日最低 -0.5%；极小仓 5%~10%。</p></div>'
+  +   '</div></div>'
+  +   '<div class="col-6 card"><div class="card-title">止损、移动保本与减仓 <span class="hint">把亏损关在一个数字里</span></div><div class="rule-list">'
+  +     '<div class="rule-item"><span class="rk red">止损三线</span><span>单笔亏损 -5%~-7% 无条件砍 ／ 破锚（分歧日最低 / 大阳半分位 / 5 日线）立即走 ／ 开仓逻辑消失（20 日线拐头向下、板块崩、龙头被核）无条件出。严禁死扛，严禁补仓摊成本。</span></div>'
+  +     '<div class="rule-item"><span class="rk green">移动保本</span><span>一旦有盈利，把止损上移到成本价上方。永不让一笔盈利单变成亏损单。</span></div>'
+  +     '<div class="rule-item"><span class="rk">三级减仓</span><span>警戒：偏离均线过远 / 巨量长上影 / 后排掉队 → 减半或先砍最弱；明确：有效跌破 10 日线反抽无力 / 爆量不涨 / 空间龙被核 → 清掉剩余；彻底：有效跌破 20 日线 / 跌破启动阳线 1/2 → 全清。</span></div>'
+  +     '<div class="rule-item"><span class="rk">仓位硬数字</span><span>单笔止损 -5%~-7% ／ 盈亏比 ≥3:1（最低 2:1）／ 持仓 2~3 只，单票 ≤35%，总仓 ≤70% ／ 四档：0 · 5%~10% · 20%~30% · ≤40%。</span></div>'
+  +     '<div class="rule-item"><span class="rk">三个禁止</span><span>满仓梭哈单只；被套后补仓摊成本；浮盈盲目加仓（尤其超短）。</span></div>'
+  +   '</div></div>'
+  +   '<div class="col-6 card"><div class="card-title">动态降仓与盘中预期对照 <span class="hint">针对你自己的状态</span></div><div class="rule-list" style="margin-bottom:14px">'
+  +     '<div class="rule-item"><span class="rk red">连亏</span><span>连续止损 2~3 笔 → 主动降到试错仓，或强制空仓 3~5 天，重置心态与盘感。</span></div>'
+  +     '<div class="rule-item"><span class="rk red">回撤</span><span>阶段回撤 -10%~-15% → 停止开新仓，直到找回节奏。</span></div>'
+  +     '<div class="rule-item"><span class="rk red">退潮</span><span>情绪进入退潮 → 全线降仓或空仓。</span></div>'
+  +   '</div>'
+  +     '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>实际走势</th><th>判定</th><th>动作</th></tr></thead><tbody>'
+  +       '<tr><td class="wrap-cell">昨日烂板 / 分歧，今日高开 2%~5% 带量上攻</td><td><span class="pill ok">超预期</span></td><td class="wrap-cell">持股 / 打回封</td></tr>'
+  +       '<tr><td class="wrap-cell">昨日强板，今日溢价 1%~3% 或平开震荡换手</td><td><span class="pill warn">符合预期</span></td><td class="wrap-cell">看分时，持股或分批止盈</td></tr>'
+  +       '<tr><td class="wrap-cell">昨日强板，今日平开低开闷杀；板块大涨它独弱；竞价无量</td><td><span class="pill danger">不及预期</span></td><td class="wrap-cell">竞价或开盘速走，绝不补仓</td></tr>'
+  +     '</tbody></table></div>'
+  +   '</div>'
+  +   '<div class="col-12 card"><div class="card-title">三个必须先知道的坑 <span class="hint">整理者的批判性审查</span></div><div class="rule3">'
+  +     '<div><b>PITFALL 01</b><h4>两套互斥系统不可混用</h4><p>情绪周期超短（持仓 1~3 日，锚=分歧日低点）vs 均线趋势波段（持仓数周，锚=均线）。用 A 的理由买、用 B 的理由扛＝用 A 的入场承担 B 的风险。开仓前先声明这次用哪套。</p></div>'
+  +     '<div><b>PITFALL 02</b><h4>所有数字都是经验值</h4><p>全书「回测」0 次，没有任何样本量、时间区间、胜率或最大回撤。把 -5%~-7%、3:1、20%~40% 当默认参数，用你自己的交易日志（模式内胜率 / 盈亏比 / 最大连亏 / 模式外亏损占比）去校准。</p></div>'
+  +     '<div><b>PITFALL 03</b><h4>适用范围比看上去窄</h4><p>成立前提：A 股 T+1 + 涨跌停、有全程盯盘时间、资金量不大。不适用：美股 / 港股 / 加密 / 期货、长线价值投资、只能睡前下单的人。连板高度阈值还会随制度漂移。</p></div>'
+  +   '</div>'
+  +   '<div class="sub" style="margin-top:12px">如果只能记住一句：这本书真正的方法只有一个——先算清亏多少，再想赚多少。剩下的都是它的应用。它保证不了你赚钱，只保证你的亏损有上限。</div>'
+  +   '</div>'
+  + '</div>';
+
+/* ---- 总渲染 ---- */
+function renderAll(){
+  renderHeader();
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === ui.tab));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + ui.tab));
+  const el = $('tab-' + ui.tab);
+  if(ui.tab === 'dash') el.innerHTML = renderDash();
+  else if(ui.tab === 'pick') el.innerHTML = renderPick();
+  else if(ui.tab === 'plan'){ el.innerHTML = renderPlan(); updateCalc(); }
+  else if(ui.tab === 'review') el.innerHTML = renderReview();
+  else if(ui.tab === 'ref') el.innerHTML = QUICKREF_HTML;
+}
+
+/* ---------------- 6. 弹窗表单 ---------------- */
+function blankStock(){
+  return {id:'', priority:4, name:'', code:'', theme:'', roleKey:'none', roleLabel:'', snapshot:'',
+    price:0, change:0, board:'', turnover:'', anchor:0, anchorNote:'', target:null,
+    buyPoint:'none', buyNote:'', mainlinePass:false, mainlineNote:'', action:'',
+    tiers:['','',''], reverse:'', reviewActual:'', reviewVerdict:'符合预期', reviewAction:'', done:false};
+}
+function openModal(id){
+  const isEdit = !!id;
+  const s = isEdit ? state.stocks.find(x => x.id === id) : blankStock();
+  if(!s) return;
+  ui.modal = isEdit ? id : 'new';
+  const roleOpts = ROLE_ORDER.map(k => '<option value="' + k + '" ' + (s.roleKey === k ? 'selected' : '') + '>' + ROLES[k].label + '（' + ROLES[k].canDo + '）</option>').join('');
+  const bpOpts = BP_ORDER.map(k => '<option value="' + k + '" ' + (s.buyPoint === k ? 'selected' : '') + '>' + BUYPOINTS[k].label + ' · ' + (BUYPOINTS[k].hi ? BUYPOINTS[k].lo + '%~' + BUYPOINTS[k].hi + '%' : '0 仓') + '</option>').join('');
+  const prioOpts = [1,2,3,4,5].map(k => '<option value="' + k + '" ' + (Number(s.priority) === k ? 'selected' : '') + '>' + k + ' · ' + PRIORITY[k].label + '（' + PRIORITY[k].tip + '）</option>').join('');
+  const vOpts = VERDICT_OPTS.map(v => '<option value="' + v + '" ' + (s.reviewVerdict === v ? 'selected' : '') + '>' + v + '</option>').join('');
+
+  $('modalRoot').innerHTML = ''
+    + '<div class="modal-backdrop" data-action="closeModal">'
+    + '<div class="modal" data-stop="1">'
+    +   '<div class="modal-head"><h3>' + (isEdit ? '编辑标的' : '录入标的') + '</h3><button class="btn sm ghost" type="button" data-action="closeModal">✕ 关闭</button></div>'
+    +   '<div class="modal-sub">六步判定由字段自动推导：角色 / 主线 / 买点 / 锚位 改完，选股卡片与操作计划立即重算。</div>'
+    +   '<form id="stockForm" autocomplete="off">'
+    +     '<input type="hidden" name="stockId" value="' + esc(s.id) + '">'
+    +     '<div class="form-sec">01 · 基础与角色</div>'
+    +     '<div class="form-grid">'
+    +       '<label class="fld"><span>名称 <em>*</em></span><input class="inp" name="name" value="' + esc(s.name) + '" required></label>'
+    +       '<label class="fld"><span>代码</span><input class="inp" name="code" value="' + esc(s.code) + '"></label>'
+    +       '<label class="fld"><span>题材 / 方向</span><input class="inp" name="theme" value="' + esc(s.theme) + '" placeholder="如：食品 · 预制菜"></label>'
+    +       '<label class="fld"><span>处理优先级</span><select class="inp" name="priority">' + prioOpts + '</select></label>'
+    +       '<label class="fld"><span>角色（六步判定用）</span><select class="inp" name="roleKey">' + roleOpts + '</select></label>'
+    +       '<label class="fld span2"><span>角色说明（显示用，可留空）</span><input class="inp" name="roleLabel" value="' + esc(s.roleLabel) + '" placeholder="如：空间龙 · 3板（旅游）"></label>'
+    +       '<label class="fld"><span>主线通过？</span><select class="inp" name="mainlinePass"><option value="1" ' + (s.mainlinePass ? 'selected' : '') + '>是 · 主线内</option><option value="0" ' + (!s.mainlinePass ? 'selected' : '') + '>否 · 不在主线核心</option></select></label>'
+    +       '<label class="fld span4"><span>主线说明</span><input class="inp" name="mainlineNote" value="' + esc(s.mainlineNote) + '" placeholder="同题材≥3~5只涨停？有身位差？有百亿中军？"></label>'
+    +     '</div>'
+    +     '<div class="form-sec">02 · 行情快照与锚位</div>'
+    +     '<div class="form-grid">'
+    +       '<label class="fld"><span>现价 <em>*</em></span><input class="inp" type="number" step="0.01" name="price" value="' + (s.price || '') + '" required></label>'
+    +       '<label class="fld"><span>涨跌幅（%）</span><input class="inp" type="number" step="0.01" name="change" value="' + (s.change || '') + '"></label>'
+    +       '<label class="fld"><span>连板 / 状态</span><input class="inp" name="board" value="' + esc(s.board) + '" placeholder="如：3板 / 未涨停"></label>'
+    +       '<label class="fld"><span>换手率</span><input class="inp" name="turnover" value="' + esc(s.turnover) + '" placeholder="如：16.14%"></label>'
+    +       '<label class="fld"><span>锚位（防守价）<em>*</em></span><input class="inp" type="number" step="0.01" name="anchor" value="' + (s.anchor || '') + '" required></label>'
+    +       '<label class="fld"><span>锚位说明</span><input class="inp" name="anchorNote" value="' + esc(s.anchorNote) + '" placeholder="如：12-11 最低"></label>'
+    +       '<label class="fld"><span>第一压力位（可选）</span><input class="inp" type="number" step="0.01" name="target" value="' + (s.target || '') + '"></label>'
+    +       '<label class="fld"><span>&nbsp;</span><span class="sub" style="padding-top:7px">止损参考自动取 max(锚位, 现价×0.93)</span></label>'
+    +       '<label class="fld span4"><span>快照描述</span><textarea class="inp" rows="2" name="snapshot" placeholder="收盘价、涨幅、换手、资金、板块地位…">' + esc(s.snapshot) + '</textarea></label>'
+    +     '</div>'
+    +     '<div class="form-sec">03 · 买点与防守</div>'
+    +     '<div class="form-grid">'
+    +       '<label class="fld span2"><span>买点类型（对不上任何一型 → 无买点）</span><select class="inp" name="buyPoint">' + bpOpts + '</select></label>'
+    +       '<label class="fld span2"><span>买点说明</span><input class="inp" name="buyNote" value="' + esc(s.buyNote) + '" placeholder="为什么符合 / 为什么没有买点"></label>'
+    +     '</div>'
+    +     '<div class="form-sec">04 · 操作计划</div>'
+    +     '<div class="form-grid">'
+    +       '<label class="fld span4"><span>核心动作</span><textarea class="inp" rows="2" name="action" placeholder="方向已定＝卖 / 减半 / 持有不加…">' + esc(s.action) + '</textarea></label>'
+    +       '<label class="fld span4"><span>竞价三档 · 强</span><textarea class="inp" rows="2" name="tier0">' + esc(s.tiers && s.tiers[0]) + '</textarea></label>'
+    +       '<label class="fld span4"><span>竞价三档 · 中</span><textarea class="inp" rows="2" name="tier1">' + esc(s.tiers && s.tiers[1]) + '</textarea></label>'
+    +       '<label class="fld span4"><span>竞价三档 · 弱</span><textarea class="inp" rows="2" name="tier2">' + esc(s.tiers && s.tiers[2]) + '</textarea></label>'
+    +       '<label class="fld span4"><span>反向条件（什么情况下我错了）</span><textarea class="inp" rows="2" name="reverse">' + esc(s.reverse) + '</textarea></label>'
+    +     '</div>'
+    +     '<div class="form-sec">05 · 复盘记录（收盘后填）</div>'
+    +     '<div class="form-grid">'
+    +       '<label class="fld span2"><span>当日实际走势</span><textarea class="inp" rows="2" name="reviewActual">' + esc(s.reviewActual) + '</textarea></label>'
+    +       '<label class="fld"><span>判定</span><select class="inp" name="reviewVerdict">' + vOpts + '</select></label>'
+    +       '<label class="fld"><span>次日动作</span><input class="inp" name="reviewAction" value="' + esc(s.reviewAction) + '"></label>'
+    +     '</div>'
+    +     '<div class="modal-foot"><button class="btn ghost" type="button" data-action="closeModal">取消</button><button class="btn primary" type="submit">保存</button></div>'
+    +   '</form>'
+    + '</div></div>';
+  document.body.classList.add('modal-open');
+  const first = $('modalRoot').querySelector('input[name="name"]');
+  if(first) setTimeout(() => first.focus(), 30);
+}
+function closeModal(){
+  ui.modal = null;
+  $('modalRoot').innerHTML = '';
+  document.body.classList.remove('modal-open');
+}
+
+/* ---- 盘后更新：把「复盘日 → 计划日」滚到下一交易日 ---- */
+function openRollover(){
+  const c = state.cycle;
+  const defRev = isStale() ? state.review.planDate : (state.review.planDate || todayStr());
+  const defPlan = nextTradingDay(defRev);
+  const opts = {
+    ladder: [['full','完整'],['partial','部分完整'],['none','断裂']],
+    army: [['up','放量向上'],['stall','滞涨'],['broken','破位'],['none','无中军']],
+    sentiment: [['cold','无人谈股'],['spread','开始扩散'],['hot','全网狂吹'],['curse','骂声一片']]
+  };
+  const sel = (list, v) => list.map(o => '<option value="' + o[0] + '" ' + (o[0] === v ? 'selected' : '') + '>' + o[1] + '</option>').join('');
+  const fishChecks = FISH_TAILS.map((t, i) => '<label class="chk"><input type="checkbox" name="fish_' + i + '" ' + (c.fish && c.fish[i] ? 'checked' : '') + '> ' + t + '</label>').join('');
+  const stockRows = state.stocks.map((s, i) => {
+    const vOpts = VERDICT_OPTS.map(v => '<option value="' + v + '" ' + (s.reviewVerdict === v ? 'selected' : '') + '>' + v + '</option>').join('');
+    return '<div class="wiz-stock">'
+      + '<div class="wiz-stock-head"><b>' + (ORD[i] || '') + ' ' + esc(s.name) + '</b><span class="tag">' + esc(s.code) + '</span><span class="tag role">' + esc(s.roleLabel || '') + '</span></div>'
+      + '<div class="form-grid">'
+      +   '<label class="fld"><span>收盘价</span><input class="inp" type="number" step="0.01" name="price_' + i + '" value="' + s.price + '"></label>'
+      +   '<label class="fld"><span>涨跌幅 %</span><input class="inp" type="number" step="0.01" name="change_' + i + '" value="' + s.change + '"></label>'
+      +   '<label class="fld"><span>连板 / 状态</span><input class="inp" type="text" name="board_' + i + '" value="' + esc(s.board) + '"></label>'
+      +   '<label class="fld"><span>换手</span><input class="inp" type="text" name="turnover_' + i + '" value="' + esc(s.turnover) + '"></label>'
+      +   '<label class="fld"><span>锚位（当日最低）</span><input class="inp" type="number" step="0.01" name="anchor_' + i + '" value="' + (s.anchor || '') + '"></label>'
+      +   '<label class="fld"><span>判定</span><select class="inp" name="verdict_' + i + '">' + vOpts + '</select></label>'
+      +   '<label class="fld span2"><span>当日实际走势（留空＝不改快照）</span><input class="inp" type="text" name="actual_' + i + '" placeholder="如：收 X，+Y%；换手 Z%；封板 / 炸板 / 断板"></label>'
+      + '</div></div>';
+  }).join('');
+
+  $('modalRoot').innerHTML = ''
+    + '<div class="modal-backdrop" data-action="closeModal">'
+    + '<div class="modal" data-stop="1">'
+    +   '<div class="modal-head"><h3>盘后更新 · 复盘 → 次日计划</h3><button class="btn sm ghost" type="button" data-action="closeModal">✕ 关闭</button></div>'
+    +   '<div class="modal-sub">用今天收盘的观察，把页面从「复盘旧交易日」滚动到「下一交易日选股 + 计划」。</div>'
+    +   '<div class="wiz-note">本页不会自动抓行情，数据以你填的收盘观察为准（可从涨停复盘 / 行情软件抄过来）。提交后：① 市场参数重判周期，全站仓位上限同步；② 每只票的收盘价 / 涨跌 / 状态 / 换手 / 锚位 / 实际走势 / 判定写入；③ 复盘 SOP 清空为待填写（步骤 ② 自动生成），计划「已处理」清空；④ 交易日志保留。角色 / 主线 / 买点请到「每日选股」逐只复核。</div>'
+    +   '<form id="rolloverForm" autocomplete="off">'
+    +     '<div class="form-sec">01 · 交易日</div>'
+    +     '<div class="form-grid">'
+    +       '<label class="fld span2"><span>复盘日（今天收盘）</span><input class="inp" type="date" id="rollReviewDate" name="reviewDate" value="' + esc(defRev) + '" required></label>'
+    +       '<label class="fld span2"><span>计划日（下一交易日，自动顺延，可改）</span><input class="inp" type="date" id="rollPlanDate" name="planDate" value="' + esc(defPlan) + '" required></label>'
+    +     '</div>'
+    +     '<div class="form-sec">02 · 市场情绪（按今日收盘填）</div>'
+    +     '<div class="form-grid">'
+    +       '<label class="fld"><span>最高连板</span><input class="inp" type="number" name="maxBoard" value="' + c.maxBoard + '"></label>'
+    +       '<label class="fld"><span>涨停家数</span><input class="inp" type="number" name="limitUp" value="' + c.limitUp + '"></label>'
+    +       '<label class="fld"><span>跌停家数</span><input class="inp" type="number" name="limitDown" value="' + c.limitDown + '"></label>'
+    +       '<label class="fld"><span>炸板家数</span><input class="inp" type="number" name="burst" value="' + (c.burst || 0) + '"></label>'
+    +       '<label class="fld"><span>核按钮家数</span><input class="inp" type="number" name="nuke" value="' + c.nuke + '"></label>'
+    +       '<label class="fld"><span>新题材首板</span><input class="inp" type="number" name="newThemeFirst" value="' + c.newThemeFirst + '"></label>'
+    +       '<label class="fld"><span>梯队完整度</span><select class="inp" name="ladder">' + sel(opts.ladder, c.ladder) + '</select></label>'
+    +       '<label class="fld"><span>中军表态</span><select class="inp" name="army">' + sel(opts.army, c.army) + '</select></label>'
+    +       '<label class="fld"><span>舆论温度</span><select class="inp" name="sentiment">' + sel(opts.sentiment, c.sentiment) + '</select></label>'
+    +       '<label class="fld" style="justify-content:flex-end"><span class="chk"><input type="checkbox" name="maxBoardBroken" ' + (c.maxBoardBroken ? 'checked' : '') + '> 最高板被核 / 断板</span></label>'
+    +     '</div>'
+    +     '<div class="form-sec">鱼尾信号（≥2 触发）</div>'
+    +     '<div class="fish-list">' + fishChecks + '</div>'
+    +     '<div class="form-sec">03 · 自选池收盘更新</div>'
+    +     stockRows
+    +     '<div class="modal-foot"><button class="btn ghost" type="button" data-action="closeModal">取消</button><button class="btn primary" type="submit">保存并生成次日计划</button></div>'
+    +   '</form>'
+    + '</div></div>';
+  document.body.classList.add('modal-open');
+}
+
+/* ---------------- 7. 计算器 ---------------- */
+function updateCalc(){
+  const out = $('calcOut');
+  if(!out) return;
+  const e = parseFloat($('calcEntry').value);
+  const s = parseFloat($('calcStop').value);
+  const t = parseFloat($('calcTarget').value);
+  const risk = e - s;
+  const space = t - e;
+  const valid = isFinite(risk) && risk > 0;
+  const rr = valid && isFinite(space) ? space / risk : NaN;
+  let verdict, tone;
+  if(!isFinite(risk) || risk <= 0){ verdict = '止损价必须低于入场价'; tone = 'danger'; }
+  else if(!isFinite(space)){ verdict = '填入压力位后计算'; tone = 'muted'; }
+  else if(rr >= 3){ verdict = '达标 · 可做'; tone = 'ok'; }
+  else if(rr >= 2){ verdict = '仅过最低线 2:1 · 谨慎'; tone = 'warn'; }
+  else { verdict = '不做（＜ 2:1）'; tone = 'danger'; }
+  out.innerHTML = ''
+    + '<div class="calc-item"><label>每股风险</label><b>' + (isFinite(risk) ? risk.toFixed(2) : '—') + '</b><span>入场价 − 止损价</span></div>'
+    + '<div class="calc-item"><label>每股空间</label><b>' + (isFinite(space) ? space.toFixed(2) : '—') + '</b><span>压力位 − 入场价</span></div>'
+    + '<div class="calc-item"><label>盈亏比</label><b>' + (isFinite(rr) ? rr.toFixed(2) + ' : 1' : '—') + '</b><span>空间 ÷ 风险</span></div>'
+    + '<div class="calc-verdict ' + tone + '"><span>结论</span><b>' + verdict + '</b></div>';
+}
+
+/* ---------------- 8. 事件 ---------------- */
+function setBind(path, el){
+  const parts = path.split('.');
+  let obj = state;
+  for(let i = 0; i < parts.length - 1; i++) obj = obj[parts[i]];
+  const key = parts[parts.length - 1];
+  let val;
+  if(el.type === 'checkbox') val = el.checked;
+  else if(el.type === 'number' || el.dataset.num === '1') val = el.value === '' ? 0 : Number(el.value);
+  else val = el.value;
+  if(typeof val === 'number' && isNaN(val)) val = 0;
+  obj[key] = val;
+  saveState();
+  renderAll();
+}
+
+document.addEventListener('click', function(e){
+  const tabBtn = e.target.closest('.tab-btn');
+  if(tabBtn){
+    if(ui.tab !== tabBtn.dataset.tab){
+      ui.tab = tabBtn.dataset.tab;
+      renderAll();
+      window.scrollTo({top:0, behavior:'smooth'});
+    }
+    return;
+  }
+  const t = e.target.closest('[data-action]');
+  if(!t) return;
+  const act = t.dataset.action;
+  if(act === 'closeModal'){
+    if(t.classList.contains('modal-backdrop') && e.target !== t) return;
+    closeModal();
+    return;
+  }
+  if(act === 'goTab'){
+    ui.tab = t.dataset.tab;
+    renderAll();
+    window.scrollTo({top:0, behavior:'smooth'});
+    return;
+  }
+  if(act === 'filter'){
+    ui.filter = t.dataset.k;
+    renderAll();
+    return;
+  }
+  if(act === 'addStock'){ openModal(null); return; }
+  if(act === 'openRollover'){ openRollover(); return; }
+  if(act === 'editStock'){ openModal(t.dataset.id); return; }
+  if(act === 'delStock'){
+    const s = state.stocks.find(x => x.id === t.dataset.id);
+    if(s && confirm('删除标的「' + s.name + '」？删除后不可恢复（可点页面底部「重置为示例数据」找回示例）。')){
+      state.stocks = state.stocks.filter(x => x.id !== t.dataset.id);
+      saveState(); renderAll();
+    }
+    return;
+  }
+  if(act === 'delTrade'){
+    if(confirm('删除这条交易记录？')){
+      state.trades = state.trades.filter(x => x.id !== t.dataset.id);
+      saveState(); renderAll();
+    }
+    return;
+  }
+  if(act === 'resetDemo'){
+    if(confirm('重置为示例数据？你在本机修改过的选股、计划、复盘与交易日志都会被覆盖。')){
+      state = clone(DEFAULT_STATE);
+      ui.filter = 'all'; ui.tab = 'dash';
+      saveState(); closeModal(); renderAll();
+      window.scrollTo({top:0, behavior:'smooth'});
+    }
+    return;
+  }
+});
+
+document.addEventListener('change', function(e){
+  const el = e.target;
+  if(el.id === 'rollReviewDate'){
+    const pd = $('rollPlanDate');
+    if(pd && el.value) pd.value = nextTradingDay(el.value);
+    return;
+  }
+  if(el.matches && el.matches('[data-bind]')){
+    setBind(el.dataset.bind, el);
+  }
+});
+
+document.addEventListener('input', function(e){
+  const el = e.target;
+  if(el.matches && el.matches('[data-calc]')) updateCalc();
+});
+
+document.addEventListener('submit', function(e){
+  const form = e.target;
+  const formId = form.getAttribute('id');
+  if(formId === 'stockForm'){
+    e.preventDefault();
+    const fd = new FormData(form);
+    const get = k => (fd.get(k) == null ? '' : String(fd.get(k))).trim();
+    const id = get('stockId');
+    let s = id ? state.stocks.find(x => x.id === id) : null;
+    if(!s){ s = blankStock(); s.id = 's' + Date.now(); state.stocks.push(s); }
+    s.name = get('name') || '未命名';
+    s.code = get('code');
+    s.theme = get('theme') || '未分类';
+    s.priority = Number(get('priority')) || 4;
+    s.roleKey = ROLES[get('roleKey')] ? get('roleKey') : 'none';
+    s.roleLabel = get('roleLabel') || ROLES[s.roleKey].label;
+    s.price = num(get('price'));
+    s.change = num(get('change'));
+    s.board = get('board') || '—';
+    s.turnover = get('turnover') || '—';
+    s.anchor = num(get('anchor'));
+    s.anchorNote = get('anchorNote');
+    s.target = get('target') ? num(get('target')) : null;
+    s.snapshot = get('snapshot');
+    s.buyPoint = BUYPOINTS[get('buyPoint')] ? get('buyPoint') : 'none';
+    s.buyNote = get('buyNote') || (s.buyPoint === 'none' ? '无买点' : BUYPOINTS[s.buyPoint].label);
+    s.mainlinePass = get('mainlinePass') === '1';
+    s.mainlineNote = get('mainlineNote') || (s.mainlinePass ? '在主线核心方向内' : '不在主线核心');
+    s.action = get('action');
+    s.tiers = [get('tier0'), get('tier1'), get('tier2')];
+    s.reverse = get('reverse');
+    s.reviewActual = get('reviewActual');
+    s.reviewVerdict = get('reviewVerdict') || '符合预期';
+    s.reviewAction = get('reviewAction');
+    saveState(); closeModal(); renderAll();
+    return;
+  }
+  if(formId === 'rolloverForm'){
+    e.preventDefault();
+    const fd = new FormData(form);
+    const g = k => (fd.get(k) == null ? '' : String(fd.get(k))).trim();
+    const revDate = g('reviewDate') || state.review.planDate || todayStr();
+    const planDate = g('planDate') || nextTradingDay(revDate);
+    state.cycle = {
+      maxBoard: num(g('maxBoard')), limitUp: num(g('limitUp')), limitDown: num(g('limitDown')),
+      burst: num(g('burst')), nuke: num(g('nuke')), newThemeFirst: num(g('newThemeFirst')),
+      ladder: LADDER[g('ladder')] ? g('ladder') : 'partial',
+      army: ARMY[g('army')] ? g('army') : 'stall',
+      sentiment: SENTIMENT[g('sentiment')] ? g('sentiment') : 'spread',
+      maxBoardBroken: fd.get('maxBoardBroken') === 'on',
+      fish: [0,1,2,3,4].map(i => fd.get('fish_' + i) === 'on')
+    };
+    state.review.date = revDate;
+    state.review.planDate = planDate;
+    state.review.steps.forEach((s, i) => { s.done = (i === 1); s.text = ''; });
+    state.stocks.forEach((s, i) => {
+      const price = num(g('price_' + i)); if(price > 0) s.price = price;
+      s.change = num(g('change_' + i));
+      s.board = g('board_' + i) || '—';
+      s.turnover = g('turnover_' + i) || '—';
+      const anchor = num(g('anchor_' + i));
+      if(anchor > 0 && anchor !== s.anchor){ s.anchor = anchor; s.anchorNote = '上一交易日最低'; }
+      const actual = g('actual_' + i);
+      s.reviewActual = actual;
+      if(actual) s.snapshot = actual;
+      s.reviewVerdict = g('verdict_' + i) || '符合预期';
+      s.reviewAction = '';
+      s.done = false;
+    });
+    state.meta = { isDemo: false, updatedAt: todayStr() };
+    ui.tab = 'review';
+    saveState(); closeModal(); renderAll();
+    window.scrollTo({top:0, behavior:'smooth'});
+    return;
+  }
+  if(formId === 'tradeForm'){
+    e.preventDefault();
+    const fd = new FormData(form);
+    const entry = num(fd.get('entry')), exit = num(fd.get('exit'));
+    const name = String(fd.get('name') || '').trim();
+    if(!name || !entry || !exit){ alert('请填写标的、入场价、出场价。'); return; }
+    state.trades.push({
+      id: 't' + Date.now(), date: String(fd.get('date') || state.review.date), name,
+      buyType: String(fd.get('buyType') || '其他'), inMode: String(fd.get('inMode')) === '1',
+      entry, exit, expect: String(fd.get('expect') || '符合预期'),
+      flag: String(fd.get('flag') || ''), reason: String(fd.get('reason') || '').trim() || '—'
+    });
+    saveState(); renderAll();
+    return;
+  }
+});
+
+document.addEventListener('keydown', function(e){
+  if(e.key === 'Escape' && ui.modal) closeModal();
+});
+
+/* ---------------- 9. 启动 ---------------- */
+renderAll();
+</script>
+</body>
+</html>

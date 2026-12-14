@@ -1,0 +1,21 @@
+{
+  "bid": "X-0120",
+  "files": {
+    ".cursorrules": "b2f9b6bef99a050ac4669c53643a60782971b4e9f89c8539d64d8ea7dacb2bb3",
+    "00-野人交易笔记-Skill/wild-man-trading/scripts/_sysguard.py": "64010133d3123a6ee4038cc250bb9cec59307279c2fe8badff5404529a29ff86",
+    "AGENTS.md": "f7db219b4b750a4d668ea731a7fa5e2fe868a12225936a2c554829c9ad9855b4",
+    "CLAUDE.md": "b2f9b6bef99a050ac4669c53643a60782971b4e9f89c8539d64d8ea7dacb2bb3",
+    "_sysguard.py": "64010133d3123a6ee4038cc250bb9cec59307279c2fe8badff5404529a29ff86",
+    "_授权激活/AGENTS.md": "46e4a6ae23223890b6bab3adfc3f4ec3bf8d9debaae552604d378457686c5483",
+    "_授权激活/apply_license.py": "5ac38c0d878cc31d98c41127cfd394200c5f1127a6b328c1b39a965a4c20fc57",
+    "_授权激活/import_license.py": "4c922b72ce5b8af25d50b6c287c4ca3f7b34f144fd236716de09b8f9ca673a6a",
+    "_授权激活/双击_导入授权码.bat": "fcbff3b51a4e587dfce32f083fd2eb41dbc992cfaf2ac0deb18675e0e73dc94f",
+    "_授权激活/双击_申请授权.bat": "564cd3c9c09d14680f6e096691d51c7c08dfbdf616253e6cc8d98c80cff574b8",
+    "_授权激活/激活说明.txt": "2b2b3670186a570153be75370fdd541607a898e4192998701914cf23c08e72da",
+    "授权信息.txt": "f4aa3aae3d0fa68ea2d2195b249bf2fdd79dca0d255324a0114935712e2c56bc",
+    "激活流程说明图.png": "aea1f5dc6de6774f466632beb46057b9f28dc9c42ba98cb047ce37737181ee42"
+  },
+  "sig": "2bd66b920c658d3b8b6b6cd99d79bd1698d6d01fde663fd4b110aa17397b5d8a58cf9826a55cbc339b26fcdaf2e7b6a68c856e43ea6745a97c58e4725ccfd1585cf61ac7f068e5eeb623c584dcc4df66ab725c07910129c30aab6558002baaca92c556a0f24ec5ac5609bd79d54621be2540f3898eec8a77fb005c09e0fc90c1",
+  "note": "通用周码版：一个授权码全店通用（一周之内激活都有效，一周后将无法使用这个激活码，已激活永久可用）；静默威慑/AI拒绝红线/完整性清单/加密自毁胶囊/边界锁死/分区架构；自毁仅删包内白名单文件，绝不触碰包外路径",
+  "updated": "2026-12-06 13:32:08"
+}

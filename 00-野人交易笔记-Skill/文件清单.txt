@@ -1,0 +1,26 @@
+野人交易笔记 · Skill 包
+==============================================
+
+文件数：17    总大小：149.2 KB
+
+   9,261 B   00-使用说明.md
+   6,014 B   wild-man-trading/AGENTS.md
+   2,712 B   wild-man-trading/README.md
+   7,891 B   wild-man-trading/SKILL.md
+   5,483 B   wild-man-trading/references/00-决策流程.md
+   5,312 B   wild-man-trading/references/01-周期定位.md
+   5,272 B   wild-man-trading/references/02-主线与角色.md
+   5,273 B   wild-man-trading/references/03-买点.md
+   3,826 B   wild-man-trading/references/04-防守与卖出.md
+   3,223 B   wild-man-trading/references/05-仓位与盈亏比.md
+   5,624 B   wild-man-trading/references/06-主力与盘口.md
+   5,701 B   wild-man-trading/references/07-复盘与纠错.md
+   6,166 B   wild-man-trading/references/08-经典战法.md
+   8,273 B   wild-man-trading/references/09-证据与矛盾.md
+  57,085 B   wild-man-trading/references/99-原文全文.md
+   7,378 B   wild-man-trading/scripts/find.py
+   8,268 B   单文件版/wild-man-prompt.md
+
+先读：00-使用说明.md
+技能主体：wild-man-trading/SKILL.md
+给网页版用：单文件版/wild-man-prompt.md
